@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""A mock of `dagster` and `dg`: the runs of the scheduled assets and their events, from runs.json.
+
+`dagster asset materialize`, `dagster job execute`, and `dg launch` run the repo's job with its run.py, in the dev catalog, and add the run.
+"""
+import datetime
+import pathlib
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+import mock  # noqa: E402
+
+tool, args = pathlib.Path(sys.argv[0]).name, sys.argv[1:]
+mock.log(tool, args)
+names = mock.words(args, "--select", "--assets", "--job", "-j", "-m", "-f", "--limit", "--type", "--step", "-c", "--config")
+data = mock.load("dagster", "runs.json")
+as_json = "--json" in args
+
+
+def launch(asset):
+    job = data["assets"].get(asset) or sys.exit(f"No qualified assets to execute found for selection='{asset}'")
+    code, output = mock.job_runs(job, "dev")
+    now = datetime.datetime.now()
+    events = [("RUN_START", "", f'Started execution of run for "{asset}".'), ("STEP_START", asset, f'Started execution of step "{asset}".')]
+    events += [("STEP_FAILURE", asset, output)] if code else [("ASSET_MATERIALIZATION", asset, f"Materialized value {asset}."), ("STEP_SUCCESS", asset, f'Finished execution of step "{asset}".')]
+    events += [("RUN_FAILURE" if code else "RUN_SUCCESS", "", f'Finished execution of run for "{asset}".')]
+    events = [{"timestamp": now.isoformat(timespec="seconds"), "eventType": kind, "stepKey": step, "message": text} for kind, step, text in events]
+    data["runs"].insert(0, {"id": f"{len(data['runs']) + 1:08x}-0000-4000-8000-000000000000", "status": "FAILURE" if code else "SUCCESS", "job": asset,
+                            "created_at": now.isoformat(timespec="seconds"), "tags": {"catalog": "dev"}, "events": events})
+    mock.save("dagster", "runs.json", data)
+    for event in events:
+        print(f"{now:%H:%M:%S} - DEBUG - {event['stepKey'] + ' - ' if event['stepKey'] else ''}{event['eventType']} - {event['message']}")
+    sys.exit(code)
+
+
+if names[:2] == ["asset", "materialize"]:
+    launch(mock.option(args, "--select"))
+elif names[:2] == ["job", "execute"] or names[:1] == ["launch"]:
+    launch(mock.option(args, "--assets", "--job", "-j"))
+elif names[:2] == ["run", "list"] or names[:3] == ["api", "run", "list"]:
+    runs = [{key: run[key] for key in ("id", "status", "job", "created_at")} for run in data["runs"]]
+    if as_json:
+        mock.show(runs)
+    else:
+        for run in runs:
+            print(f"Run: {run['id']}\n     Job: {run['job']}\n     Status: {run['status']}\n     Created: {run['created_at']}")
+elif names[:3] == ["api", "run", "get"] and len(names) > 3:
+    run = mock.one(data["runs"], "id", names[3], "run")
+    run = {key: value for key, value in run.items() if key != "events"}
+    mock.show(run) if as_json else print("\n".join(f"{key}: {value}" for key, value in run.items()))
+elif names[:3] == ["api", "run-events", "get"] and len(names) > 3:
+    events = mock.one(data["runs"], "id", names[3], "run")["events"]
+    if as_json:
+        mock.show({"run_id": names[3], "events": events, "count": len(events)})
+    else:
+        mock.table(("TIMESTAMP", "TYPE", "STEP_KEY", "MESSAGE"), [(e["timestamp"], e["eventType"], e["stepKey"], e["message"]) for e in events])
+        print(f"\nTotal events: {len(events)}")
+else:
+    mock.unknown(tool, args)

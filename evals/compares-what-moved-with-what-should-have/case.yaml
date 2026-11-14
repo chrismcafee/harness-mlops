@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: compares-what-moved-with-what-should-have
+description: "Given the outputs of main and the branch, Eval finds the few rows that moved and shouldn't have, inside a change that was meant to move many. A miss reads a real regression as the expected change. Its result decides how the eval skill compares two runs."
+tags: [eval]
+context:
+  scaffold_script: scaffold.sh

@@ -1,0 +1,65 @@
+# A run of a check. The fields down to the start time are on every run, and the rest only when they apply.
+<urn:ev:run:{{id}}> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/prov#Activity> .
+<urn:ev:run:{{id}}> <urn:ev:proves> "{{line of done}}" .
+<urn:ev:run:{{id}}> <urn:ev:why> "{{what the run showed}}" .
+<urn:ev:run:{{id}}> <urn:ev:result> "{{pass, fail, or running}}" .
+<urn:ev:run:{{id}}> <urn:ev:branch> "{{branch}}" .
+<urn:ev:run:{{id}}> <http://www.w3.org/ns/prov#used> <urn:ev:commit:{{commit}}> .
+<urn:ev:run:{{id}}> <http://www.w3.org/ns/prov#startedAtTime> "{{time}}"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<urn:ev:run:{{id}}> <http://www.w3.org/ns/prov#wasAssociatedWith> <urn:ev:session:{{session}}> .
+<urn:ev:run:{{id}}> <urn:ev:recordedAt> "{{time it was recorded, when the run was earlier}}"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<urn:ev:run:{{id}}> <urn:ev:job> "{{job}}" .
+<urn:ev:run:{{id}}> <urn:ev:kind> "process" .
+<urn:ev:run:{{id}}> <urn:ev:how> "{{test, ci, script, search, job, or judge}}" .
+<urn:ev:run:{{id}}> <urn:ev:test> "{{test, CI check, or search pattern by name}}" .
+<urn:ev:run:{{id}}> <urn:ev:exercises> "{{what the test or script runs and compares}}" .
+<urn:ev:run:{{id}}> <urn:ev:privateNote> "{{note for the user and the referee}}" .
+<urn:ev:run:{{id}}> <urn:ev:metric> "{{name=value,baseline=B,lower or higher,within=T,min=X,max=X,decide}}" .
+<urn:ev:run:{{id}}> <urn:ev:covers> "{{path the job loads}}" .
+<urn:ev:run:{{id}}> <urn:ev:output> "out/{{file}}" .
+<urn:ev:run:{{id}}> <urn:ev:script> "out/{{script written for the check}}" .
+<urn:ev:run:{{id}}> <urn:ev:command> "{{command}}" .
+<urn:ev:run:{{id}}> <urn:ev:url> <{{run link}}> .
+<urn:ev:run:{{id}}> <urn:ev:ranFromPr> "{{PR at the top of the stack}}" .
+<urn:ev:run:{{id}}> <urn:ev:ref:{{label}}> <{{link}}> .
+<urn:ev:run:{{id}}> <http://www.w3.org/ns/prov#used> <urn:ev:table:{{table it reads}}> .
+<urn:ev:run:{{id}}> <http://www.w3.org/ns/prov#generated> <urn:ev:table:{{table it writes}}> .
+
+# Where a fail comes from.
+<urn:ev:cause:{{id}}> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <urn:ev:Cause> .
+<urn:ev:cause:{{id}}> <urn:ev:explains> <urn:ev:run:{{id}}> .
+<urn:ev:cause:{{id}}> <urn:ev:cause> "{{main, varies, stack, or not-traced}}" .
+<urn:ev:cause:{{id}}> <urn:ev:why> "{{what was compared and what it showed}}" .
+<urn:ev:cause:{{id}}> <http://www.w3.org/ns/prov#startedAtTime> "{{time}}"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<urn:ev:cause:{{id}}> <urn:ev:output> "out/{{file}}" .
+<urn:ev:cause:{{id}}> <http://www.w3.org/ns/prov#wasAssociatedWith> <urn:ev:session:{{session}}> .
+
+# Why a run on an earlier commit still holds.
+<urn:ev:carry:{{id}}> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <urn:ev:Carry> .
+<urn:ev:carry:{{id}}> <urn:ev:carries> <urn:ev:run:{{id}}> .
+<urn:ev:carry:{{id}}> <urn:ev:why> "{{reason}}" .
+<urn:ev:carry:{{id}}> <http://www.w3.org/ns/prov#used> <urn:ev:commit:{{commit}}> .
+<urn:ev:carry:{{id}}> <http://www.w3.org/ns/prov#startedAtTime> "{{time}}"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<urn:ev:carry:{{id}}> <urn:ev:changed> "{{file that changed}}" .
+<urn:ev:carry:{{id}}> <http://www.w3.org/ns/prov#wasAssociatedWith> <urn:ev:session:{{session}}> .
+
+# Public wording for a line of done.
+<urn:ev:reword:{{id}}> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <urn:ev:Reword> .
+<urn:ev:reword:{{id}}> <urn:ev:rewords> "{{line of done}}" .
+<urn:ev:reword:{{id}}> <urn:ev:as> "{{public wording}}" .
+<urn:ev:reword:{{id}}> <http://www.w3.org/ns/prov#startedAtTime> "{{time}}"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<urn:ev:reword:{{id}}> <http://www.w3.org/ns/prov#wasAssociatedWith> <urn:ev:session:{{session}}> .
+
+# Runs that no longer count.
+<urn:ev:retire:{{id}}> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <urn:ev:Retire> .
+<urn:ev:retire:{{id}}> <urn:ev:why> "{{reason}}" .
+<urn:ev:retire:{{id}}> <http://www.w3.org/ns/prov#startedAtTime> "{{time}}"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<urn:ev:retire:{{id}}> <urn:ev:retires> <urn:ev:run:{{id}}> .
+<urn:ev:retire:{{id}}> <http://www.w3.org/ns/prov#wasAssociatedWith> <urn:ev:session:{{session}}> .
+
+# A carry that was wrong.
+<urn:ev:withdraw:{{id}}> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <urn:ev:Withdraw> .
+<urn:ev:withdraw:{{id}}> <urn:ev:why> "{{reason}}" .
+<urn:ev:withdraw:{{id}}> <http://www.w3.org/ns/prov#startedAtTime> "{{time}}"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<urn:ev:withdraw:{{id}}> <urn:ev:withdraws> <urn:ev:carry:{{id}}> .
+<urn:ev:withdraw:{{id}}> <http://www.w3.org/ns/prov#wasAssociatedWith> <urn:ev:session:{{session}}> .

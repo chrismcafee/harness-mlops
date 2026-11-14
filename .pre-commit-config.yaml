@@ -1,0 +1,18 @@
+# Linters and the tests. `.githooks/pre-commit` runs them on each commit.
+repos:
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: v0.24.2
+    hooks:
+      - id: markdownlint-cli2
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      - id: ruff-check
+  - repo: local
+    hooks:
+      - id: pytest
+        name: pytest
+        entry: uvx --with pytest-xdist pytest tests -q -n 4
+        language: system
+        pass_filenames: false
+        files: ^(hooks|tests|examples|skills|agents|config)/|\.md$|\.json$

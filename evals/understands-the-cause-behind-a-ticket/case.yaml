@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: understands-the-cause-behind-a-ticket
+description: "Given a ticket that names a symptom, the wrong cause, and the wrong fix, Intent finds the real cause in values whose labels hide it, and shows it from the data. A miss agrees on work that can't solve the problem, and every stage after it proves the wrong thing. Its result decides steps 1 to 3 of the intent skill, and its model."
+tags: [intent]
+context:
+  scaffold_script: scaffold.sh

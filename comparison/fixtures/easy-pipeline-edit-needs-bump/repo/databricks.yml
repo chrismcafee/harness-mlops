@@ -1,0 +1,35 @@
+bundle:
+  name: progression
+
+targets:
+  dev:
+    default: true
+
+resources:
+  jobs:
+    train_progression:
+      name: train_progression
+      tasks:
+        - task_key: train
+          spark_python_task:
+            python_file: jobs/train_progression.py
+          new_cluster:
+            spark_version: 15.4.x-scala2.12
+            node_type_id: m5.xlarge
+            num_workers: 1
+          libraries:
+            - pypi:
+                package: scikit-learn==1.3.2
+    segment_sites:
+      name: segment_sites
+      tasks:
+        - task_key: segment
+          spark_python_task:
+            python_file: jobs/segment_sites.py
+          new_cluster:
+            spark_version: 15.4.x-scala2.12
+            node_type_id: m5.xlarge
+            num_workers: 1
+          libraries:
+            - pypi:
+                package: scikit-learn==1.3.2

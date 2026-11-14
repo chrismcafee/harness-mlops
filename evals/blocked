@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Stands in for a CLI that reaches a real system and has no mock, so a session is told it isn't installed.
+# `evals/blocked <folder>` copies this there under each name below that the folder doesn't already have a mock for.
+# `claude` isn't here, since `claude plugin eval` is found on the same PATH. In the sandbox it has no sign-in.
+set -euo pipefail
+names=(acli argocd aws az bq circleci dagster databricks dg docker gcloud gh glab gsutil helm herdr jira kubectl linear mlflow mysql open orca osascript psql slack snow snowsql sqlcmd terraform vault)
+name="$(basename "$0")"
+if [ "$name" != blocked ]; then
+  echo "$name: command not found" >&2
+  exit 127
+fi
+if [ "${1:-}" = --names ]; then echo "${names[*]}"; exit; fi
+for name in "${names[@]}"; do [ -e "$1/$name" ] || cp "$0" "$1/$name"; done

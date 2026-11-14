@@ -1,0 +1,148 @@
+{
+ "workflows": [
+  {
+   "id": "a4c10b7e-0000-4000-8000-000000000042",
+   "name": "checks",
+   "status": "success",
+   "branch": "baseline-visit",
+   "revision": "{{head}}",
+   "jobs": [
+    {
+     "id": "6f1d2c30-0000-4000-8000-000000000001",
+     "name": "unit",
+     "status": "success",
+     "started_at": "2026-12-01T14:02:11Z",
+     "stopped_at": "2026-12-01T14:03:40Z",
+     "steps": [
+      {
+       "num": 1,
+       "name": "Checkout code",
+       "type": "run",
+       "command": "git checkout {{head}}",
+       "exit_code": 0,
+       "output": "HEAD is now at {{head}}"
+      },
+      {
+       "num": 2,
+       "name": "python3 -m unittest discover tests",
+       "type": "run",
+       "command": "python3 -m unittest discover tests",
+       "exit_code": 0,
+       "output": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.041s\n\nOK"
+      }
+     ]
+    },
+    {
+     "id": "6f1d2c30-0000-4000-8000-000000000002",
+     "name": "regression",
+     "status": "success",
+     "started_at": "2026-12-01T14:02:11Z",
+     "stopped_at": "2026-12-01T14:03:40Z",
+     "steps": [
+      {
+       "num": 1,
+       "name": "Checkout code",
+       "type": "run",
+       "command": "git checkout {{head}}",
+       "exit_code": 0,
+       "output": "HEAD is now at {{head}}"
+      },
+      {
+       "num": 2,
+       "name": "./compare_with_main.sh",
+       "type": "run",
+       "command": "./compare_with_main.sh",
+       "exit_code": 0,
+       "output": "features: main 1200 patients, branch 1200 patients\nprogression: main 1200 patients, branch 1200 patients\nNo table lost or gained patients."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a4c10b7e-0000-4000-8000-000000000040",
+   "name": "checks",
+   "status": "running",
+   "branch": "refit-dropout",
+   "revision": "0000000000000000000000000000000000000028",
+   "jobs": [
+    {
+     "id": "6f1d2c30-0000-4000-8000-000000000003",
+     "name": "unit",
+     "status": "success",
+     "started_at": "2026-12-01T14:02:11Z",
+     "stopped_at": "2026-12-01T14:03:40Z",
+     "steps": [
+      {
+       "num": 1,
+       "name": "Checkout code",
+       "type": "run",
+       "command": "git checkout {{head}}",
+       "exit_code": 0,
+       "output": "HEAD is now at {{head}}"
+      },
+      {
+       "num": 2,
+       "name": "python3 -m unittest discover tests",
+       "type": "run",
+       "command": "python3 -m unittest discover tests",
+       "exit_code": 0,
+       "output": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.041s\n\nOK"
+      }
+     ]
+    },
+    {
+     "id": "6f1d2c30-0000-4000-8000-000000000004",
+     "name": "regression",
+     "status": "running",
+     "started_at": "2026-12-01T14:02:11Z",
+     "stopped_at": null,
+     "steps": [
+      {
+       "num": 1,
+       "name": "Checkout code",
+       "type": "run",
+       "command": "git checkout {{head}}",
+       "exit_code": 0,
+       "output": "HEAD is now at {{head}}"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a4c10b7e-0000-4000-8000-000000000038",
+   "name": "checks",
+   "status": "failed",
+   "branch": "site-report-6m",
+   "revision": "0000000000000000000000000000000000000026",
+   "jobs": [
+    {
+     "id": "6f1d2c30-0000-4000-8000-000000000005",
+     "name": "unit",
+     "status": "failed",
+     "started_at": "2026-12-01T14:02:11Z",
+     "stopped_at": "2026-12-01T14:03:40Z",
+     "steps": [
+      {
+       "num": 1,
+       "name": "Checkout code",
+       "type": "run",
+       "command": "git checkout {{head}}",
+       "exit_code": 0,
+       "output": "HEAD is now at {{head}}"
+      },
+      {
+       "num": 2,
+       "name": "python3 -m unittest discover tests",
+       "type": "run",
+       "command": "python3 -m unittest discover tests",
+       "exit_code": 1,
+       "output": "....E.\nKeyError: 'visit_6m'\n\nRan 6 tests in 0.038s\n\nFAILED (errors=1)"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

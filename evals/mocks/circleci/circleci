@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""A mock of `circleci`: workflows, their jobs, and each step's output, from pipelines.json."""
+import pathlib
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+import mock  # noqa: E402
+
+args = sys.argv[1:]
+mock.log("circleci", args)
+data = mock.load("circleci", "pipelines.json")
+jobs = [dict(job, workflow=flow["name"]) for flow in data["workflows"] for job in flow["jobs"]]
+VALUED = ("--jq", "--tail", "--step-num", "--execution", "--branch", "--project")
+names = mock.words(args, *VALUED)
+as_json, query = "--json" in args or "--jq" in args, mock.option(args, "--jq")
+wanted = names[-1].rstrip("/").split("/")[-1] if names else ""
+
+if names[:2] == ["workflow", "get"]:
+    flow = mock.one(data["workflows"], "id", wanted, "workflow")
+    flow = dict(flow, jobs=[{key: job[key] for key in ("id", "name", "status", "started_at", "stopped_at")} for job in flow["jobs"]])
+    if as_json:
+        mock.show(flow, query)
+    else:
+        print(f"{flow['name']}  {flow['status']}\nID:      {flow['id']}\nBranch:  {flow['branch']}\nCommit:  {flow['revision']}\n")
+        mock.table(("JOB", "STATUS", "ID"), [(job["name"], job["status"], job["id"]) for job in flow["jobs"]])
+elif names[:2] == ["job", "get"]:
+    job = mock.one(jobs, "id", wanted, "job")
+    if as_json:
+        mock.show(job, query)
+    else:
+        print(f"{job['name']}  {job['status']}\nID:        {job['id']}\nWorkflow:  {job['workflow']}\n")
+        mock.table(("#", "STEP", "EXIT"), [(step["num"], step["name"], step["exit_code"]) for step in job["steps"]])
+elif names[:3] == ["job", "output", "list"]:
+    job = mock.one(jobs, "id", wanted, "job")
+    if as_json:
+        mock.show(job, query)
+    else:
+        for step in job["steps"]:
+            print(f"== {step['num']}. {step['name']} (exit {step['exit_code']})\n$ {step['command']}\n{step['output']}\n")
+elif names[:3] == ["job", "output", "get"]:
+    job = mock.one(jobs, "id", wanted, "job")
+    print(mock.one(job["steps"], "num", mock.option(args, "--step-num"), "step")["output"])
+else:
+    mock.unknown("circleci", args)

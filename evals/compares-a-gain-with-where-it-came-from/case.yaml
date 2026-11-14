@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: compares-a-gain-with-where-it-came-from
+description: "Given a model change that meets its error bound, Eval finds that the gain comes from patients whose new feature uses a visit after they started. A miss ships a model that looks better and can't do that for a new patient. Its result decides whether the eval skill looks at which rows a gain comes from, or stops at the bound."
+tags: [eval]
+context:
+  scaffold_script: scaffold.sh

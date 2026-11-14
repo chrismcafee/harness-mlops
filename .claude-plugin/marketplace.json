@@ -1,0 +1,17 @@
+{
+  "name": "harness-mlops-dev",
+  "description": "Development marketplace for harness-mlops, to install it from a clone and edit it",
+  "owner": {
+    "name": "Chris McAfee"
+  },
+  "plugins": [
+    {
+      "name": "harness-mlops",
+      "description": "A coding agent harness for MLOps: the intent sets the goal, the eval is generated from it and locked, and the agent iterates on its own until the eval passes",
+      "source": "./"
+    }
+  ],
+  "renames": {
+    "harness": "harness-mlops"
+  }
+}

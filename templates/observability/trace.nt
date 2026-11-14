@@ -1,0 +1,37 @@
+# A tool call. The fields down to the tool are on every call, and the rest only when they apply.
+<urn:ev:call:{{id}}> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/prov#Activity> .
+<urn:ev:call:{{id}}> <urn:ev:session> <urn:ev:session:{{session}}> .
+<urn:ev:call:{{id}}> <http://www.w3.org/ns/prov#wasAssociatedWith> <urn:ev:agent:{{main or the agent}}> .
+<urn:ev:call:{{id}}> <http://www.w3.org/ns/prov#startedAtTime> "{{time}}"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<urn:ev:call:{{id}}> <urn:ev:tool> "{{tool}}" .
+<urn:ev:call:{{id}}> <urn:ev:branch> "{{branch checked out}}" .
+<urn:ev:call:{{id}}> <urn:ev:method> "{{method of an MCP call}}" .
+<urn:ev:call:{{id}}> <urn:ev:model> "{{model}}" .
+<urn:ev:call:{{id}}> <urn:ev:ms> "{{duration}}" .
+<urn:ev:call:{{id}}> <urn:ev:outcome> "{{failed or denied}}" .
+<urn:ev:call:{{id}}> <urn:ev:error> "{{first line of the error or the reason}}" .
+<urn:ev:call:{{id}}> <urn:ev:target> "{{file, folder, skill, or agent}}" .
+<urn:ev:call:{{id}}> <urn:ev:wholeFile> "true" .
+
+# A call a hook denied or asked about.
+<urn:ev:decision:{{id}}> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <urn:ev:Decision> .
+<urn:ev:decision:{{id}}> <urn:ev:session> <urn:ev:session:{{session}}> .
+<urn:ev:decision:{{id}}> <http://www.w3.org/ns/prov#wasAssociatedWith> <urn:ev:agent:{{main or the agent}}> .
+<urn:ev:decision:{{id}}> <http://www.w3.org/ns/prov#startedAtTime> "{{time}}"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<urn:ev:decision:{{id}}> <urn:ev:tool> "{{tool}}" .
+<urn:ev:decision:{{id}}> <urn:ev:decision> "{{deny or ask}}" .
+<urn:ev:decision:{{id}}> <urn:ev:reason> "{{reason}}" .
+<urn:ev:decision:{{id}}> <urn:ev:target> "{{file or command}}" .
+<urn:ev:decision:{{id}}> <urn:ev:branch> "{{branch checked out}}" .
+
+# The tokens used so far by each model, at each Stop and SubagentStop.
+<urn:ev:usage:{{id}}> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <urn:ev:Usage> .
+<urn:ev:usage:{{id}}> <urn:ev:session> <urn:ev:session:{{session}}> .
+<urn:ev:usage:{{id}}> <http://www.w3.org/ns/prov#wasAssociatedWith> <urn:ev:agent:{{main or the agent}}> .
+<urn:ev:usage:{{id}}> <http://www.w3.org/ns/prov#startedAtTime> "{{time}}"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<urn:ev:usage:{{id}}> <urn:ev:model> "{{model}}" .
+<urn:ev:usage:{{id}}> <urn:ev:branch> "{{branch checked out}}" .
+<urn:ev:usage:{{id}}> <urn:ev:inputTokens> "{{n}}" .
+<urn:ev:usage:{{id}}> <urn:ev:outputTokens> "{{n}}" .
+<urn:ev:usage:{{id}}> <urn:ev:cacheWriteTokens> "{{n}}" .
+<urn:ev:usage:{{id}}> <urn:ev:cacheReadTokens> "{{n}}" .

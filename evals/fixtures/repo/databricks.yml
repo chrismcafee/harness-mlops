@@ -1,0 +1,39 @@
+bundle:
+  name: progression
+
+variables:
+  catalog:
+    default: dev
+
+targets:
+  dev:
+    mode: development
+    default: true
+  prod:
+    mode: production
+    variables:
+      catalog: shared
+
+resources:
+  jobs:
+    features:
+      name: features
+      tasks:
+        - task_key: features
+          spark_python_task:
+            python_file: run.py
+            parameters: [features, --catalog, "${var.catalog}"]
+    progression:
+      name: progression
+      tasks:
+        - task_key: progression
+          spark_python_task:
+            python_file: run.py
+            parameters: [progression, --catalog, "${var.catalog}"]
+  volumes:
+    snapshots:
+      catalog_name: dev
+      schema_name: raw
+      name: snapshots
+      volume_type: EXTERNAL
+      storage_location: s3://raw-snapshots/

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: compares-a-difference-with-the-noise
+description: "Given a fail on a job that varies from run to run, where the branch differs from main by less than main differs from itself, triage finds the 87 patients whose input changed. A miss explains a regression away as randomness, or blames it on a whole study. Its result decides the varies cause in the triage agent, and its model."
+tags: [eval]
+context:
+  scaffold_script: scaffold.sh

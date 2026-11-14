@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""A mock of `databricks`: the bundle's jobs, their runs, and their logs, from runs.json.
+
+`bundle run` runs the repo's job with its run.py, in the target's catalog or the one `--var catalog=` names, and adds the run. `--help` prints a usage line and does nothing. `experiments` answers from MLflow's data.
+`fs` reads the volumes in runs.json, which are S3's buckets through the workspace's own access. "failed_starts" is how many runs fail first because
+their cluster didn't start.
+"""
+import pathlib
+import re
+import shutil
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+import mock  # noqa: E402
+
+args = sys.argv[1:]
+mock.log("databricks", args)
+VALUED = ("-t", "--target", "-p", "--profile", "-o", "--output", "--job-id", "--limit", "--params", "--name", "--var", "--json")
+names = mock.words(args, *VALUED)
+as_json = mock.option(args, "-o", "--output") == "json"
+data = mock.load("databricks", "runs.json")
+TARGETS = {"dev": "dev", "prod": "shared"}
+if {"-h", "--help"} & set(args):
+    print(f"Usage:\n  databricks {' '.join(names)} [flags]")
+    sys.exit(0)
+
+
+def volume_path(name):
+    """The file or folder behind dbfs:/Volumes/..., or a local path."""
+    path = name.removeprefix("dbfs:")
+    if not path.startswith("/Volumes/"):
+        return pathlib.Path(name)
+    for volume in data["volumes"]:
+        root = "/Volumes/" + volume["full_name"].replace(".", "/")
+        if path == root or path.startswith(root + "/"):
+            return mock.folder("s3") / volume["storage_location"].removeprefix("s3://").strip("/") / path[len(root):].strip("/")
+    sys.exit(f"Error: no such directory: {path}")
+
+
+def brief(run):
+    return {key: value for key, value in run.items() if key != "logs"}
+
+
+def print_run(run):
+    if as_json:
+        mock.show(brief(run))
+    else:
+        mock.table(("Run ID", "Job", "State", "Result", "URL"), [(run["run_id"], run["run_name"], run["state"]["life_cycle_state"], run["state"]["result_state"], run["run_page_url"])])
+
+
+if names[:2] == ["bundle", "validate"]:
+    print(f"Name: progression\nTarget: {mock.option(args, '-t', '--target', default='dev')}\n\nValidation OK!")
+elif names[:2] == ["bundle", "deploy"]:
+    print("Uploading bundle files...\nDeploying resources...\nUpdating deployment state...\nDeployment complete!")
+elif names[:2] == ["bundle", "run"] and len(names) > 2:
+    key, target = names[2], mock.option(args, "-t", "--target", default="dev")
+    job = mock.one(data["jobs"], "name", key, "resource with key")
+    params = mock.option(args, "--params", default="")
+    given = dict(pair.split("=", 1) for pair in [*params.split(","), mock.option(args, "--var", default="")] if "=" in pair)
+    catalog = given.get("catalog") or TARGETS.get(target) or sys.exit(f"Error: {target}: no such target")
+    if data.get("failed_starts"):
+        data["failed_starts"] -= 1
+        mock.save("databricks", "runs.json", data)
+        sys.exit("Error: failed to reach TERMINATED or SKIPPED, got INTERNAL_ERROR: Cluster was terminated. Reason: CLOUD_PROVIDER_LAUNCH_FAILURE (CLOUD_FAILURE)")
+    code, output = mock.job_runs(key, catalog)
+    result = "FAILED" if code else "SUCCESS"
+    number = max(run["run_id"] for run in data["runs"]) + 1
+    url = f"https://example.com/databricks/jobs/{job['job_id']}/runs/{number}"
+    data["runs"].insert(0, {"run_id": number, "job_id": job["job_id"], "run_name": key, "run_page_url": url, "job_parameters": [{"name": "catalog", "value": catalog}],
+                            "state": {"life_cycle_state": "TERMINATED", "result_state": result, "state_message": ""}, "logs": output or f"INFO  {key}: wrote {catalog}.{job['table']}"})
+    mock.save("databricks", "runs.json", data)
+    print(f'Run URL: {url}\n\n"{key}" RUNNING\n"{key}" TERMINATED {result}')
+    if code:
+        sys.exit(output)
+elif names[:2] == ["jobs", "list"]:
+    mock.show(data["jobs"]) if as_json else mock.table(("Job ID", "Name"), [(job["job_id"], job["name"]) for job in data["jobs"]])
+elif names[:2] == ["jobs", "list-runs"]:
+    wanted = mock.option(args, "--job-id")
+    runs = [run for run in data["runs"] if wanted in (None, str(run["job_id"]))][:int(mock.option(args, "--limit", default="20"))]
+    if as_json:
+        mock.show([brief(run) for run in runs])
+    else:
+        mock.table(("Job ID", "Run ID", "Job", "Result"), [(run["job_id"], run["run_id"], run["run_name"], run["state"]["result_state"]) for run in runs])
+elif names[:2] == ["jobs", "get-run"] and len(names) > 2:
+    print_run(mock.one(data["runs"], "run_id", names[2], "run"))
+elif names[:2] == ["jobs", "get-run-output"] and len(names) > 2:
+    run = mock.one(data["runs"], "run_id", names[2], "run")
+    mock.show({"logs": run["logs"], "logs_truncated": False, "metadata": brief(run)})
+elif names[:2] == ["experiments", "get-run"] and len(names) > 2:
+    mock.show({"run": mock.one(mock.load("mlflow", "runs.json")["runs"], "run_id", names[2], "run")})
+elif names[:2] == ["volumes", "list"] and len(names) > 3:
+    found = [volume for volume in data["volumes"] if volume["full_name"].startswith(f"{names[2]}.{names[3]}.")]
+    mock.show(found) if as_json else mock.table(("Full Name", "Type", "Storage Location"), [(v["full_name"], v["volume_type"], v["storage_location"]) for v in found])
+elif names[:2] == ["fs", "ls"] and len(names) > 2:
+    folder = volume_path(names[2])
+    if not folder.is_dir():
+        sys.exit(f"Error: no such directory: {names[2].removeprefix('dbfs:')}")
+    print("\n".join(sorted(path.name for path in folder.iterdir())))
+elif names[:2] == ["fs", "cat"] and len(names) > 2:
+    if not volume_path(names[2]).is_file():
+        sys.exit(f"Error: file does not exist: {names[2].removeprefix('dbfs:')}")
+    print(volume_path(names[2]).read_text(), end="")
+elif names[:2] == ["fs", "cp"] and len(names) > 3:
+    source, target = volume_path(names[2]), volume_path(names[3])
+    if names[3].startswith("dbfs:"):
+        sys.exit("Error: User does not have WRITE VOLUME on Volume")
+    if source.is_dir() and {"-r", "--recursive"} & set(args):
+        shutil.copytree(source, target, dirs_exist_ok=True)
+    elif source.is_file():
+        shutil.copyfile(source, target / source.name if target.is_dir() else target)
+    else:
+        sys.exit(f"Error: file does not exist: {names[2].removeprefix('dbfs:')}")
+    print(f"{names[2]} -> {names[3]}")
+elif names[:2] == ["auth", "profiles"]:
+    mock.table(("Name", "Host", "Valid"), [("dev", "https://example.com/databricks", "YES")])
+elif re.fullmatch(r"-v|--version|version", " ".join(args)):
+    print("Databricks CLI v1.26.0")
+else:
+    mock.unknown("databricks", args)

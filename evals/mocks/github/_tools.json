@@ -1,0 +1,292 @@
+{
+ "tools": [
+  {
+   "name": "get_me",
+   "description": "Get details of the authenticated GitHub user.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "required": []
+   }
+  },
+  {
+   "name": "pull_request_read",
+   "description": "Get information on a specific pull request in GitHub repository. Methods: get (details), get_diff, get_status (combined commit status of the head commit), get_files, get_reviews, get_comments (comments on the pull request), get_check_runs (check runs for the head commit).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "method": {
+      "type": "string",
+      "enum": [
+       "get",
+       "get_diff",
+       "get_status",
+       "get_files",
+       "get_reviews",
+       "get_comments",
+       "get_check_runs"
+      ]
+     },
+     "owner": {
+      "type": "string"
+     },
+     "repo": {
+      "type": "string"
+     },
+     "pullNumber": {
+      "type": "number"
+     },
+     "page": {
+      "type": "number"
+     },
+     "perPage": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "method",
+     "owner",
+     "repo",
+     "pullNumber"
+    ]
+   }
+  },
+  {
+   "name": "list_pull_requests",
+   "description": "List pull requests in a GitHub repository.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "owner": {
+      "type": "string"
+     },
+     "repo": {
+      "type": "string"
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "open",
+       "closed",
+       "all"
+      ]
+     },
+     "head": {
+      "type": "string"
+     },
+     "base": {
+      "type": "string"
+     },
+     "page": {
+      "type": "number"
+     },
+     "perPage": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ]
+   }
+  },
+  {
+   "name": "create_pull_request",
+   "description": "Create a new pull request in a GitHub repository.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "owner": {
+      "type": "string"
+     },
+     "repo": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "body": {
+      "type": "string"
+     },
+     "head": {
+      "type": "string"
+     },
+     "base": {
+      "type": "string"
+     },
+     "draft": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "owner",
+     "repo",
+     "title",
+     "head",
+     "base"
+    ]
+   }
+  },
+  {
+   "name": "update_pull_request",
+   "description": "Update an existing pull request in a GitHub repository. draft marks it as a draft (true) or ready for review (false).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "owner": {
+      "type": "string"
+     },
+     "repo": {
+      "type": "string"
+     },
+     "pullNumber": {
+      "type": "number"
+     },
+     "title": {
+      "type": "string"
+     },
+     "body": {
+      "type": "string"
+     },
+     "base": {
+      "type": "string"
+     },
+     "draft": {
+      "type": "boolean"
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "open",
+       "closed"
+      ]
+     }
+    },
+    "required": [
+     "owner",
+     "repo",
+     "pullNumber"
+    ]
+   }
+  },
+  {
+   "name": "add_issue_comment",
+   "description": "Add a comment to a specific issue or pull request. For a pull request, pass its number as issue_number.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "owner": {
+      "type": "string"
+     },
+     "repo": {
+      "type": "string"
+     },
+     "issue_number": {
+      "type": "number"
+     },
+     "body": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo",
+     "issue_number",
+     "body"
+    ]
+   }
+  },
+  {
+   "name": "update_issue_comment",
+   "description": "Update the body of an existing issue or pull request conversation comment.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "owner": {
+      "type": "string"
+     },
+     "repo": {
+      "type": "string"
+     },
+     "comment_id": {
+      "type": "number"
+     },
+     "body": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo",
+     "comment_id",
+     "body"
+    ]
+   }
+  },
+  {
+   "name": "list_commits",
+   "description": "Get list of commits of a branch in a GitHub repository.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "owner": {
+      "type": "string"
+     },
+     "repo": {
+      "type": "string"
+     },
+     "sha": {
+      "type": "string"
+     },
+     "path": {
+      "type": "string"
+     },
+     "since": {
+      "type": "string"
+     },
+     "until": {
+      "type": "string"
+     },
+     "author": {
+      "type": "string"
+     },
+     "page": {
+      "type": "number"
+     },
+     "perPage": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ]
+   }
+  },
+  {
+   "name": "list_repository_collaborators",
+   "description": "List collaborators of a GitHub repository.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "owner": {
+      "type": "string"
+     },
+     "repo": {
+      "type": "string"
+     },
+     "page": {
+      "type": "number"
+     },
+     "perPage": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ]
+   }
+  }
+ ]
+}

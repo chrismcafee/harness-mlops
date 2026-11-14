@@ -1,0 +1,48 @@
+bundle:
+  name: progression
+
+targets:
+  dev:
+    default: true
+
+resources:
+  jobs:
+    build_features:
+      name: build_features
+      tasks:
+        - task_key: build
+          spark_python_task:
+            python_file: jobs/build_features.py
+          new_cluster:
+            spark_version: 15.4.x-scala2.12
+            node_type_id: m5.xlarge
+            num_workers: 1
+          libraries:
+            - pypi:
+                package: scikit-learn==1.4.2
+    train_progression:
+      name: train_progression
+      tasks:
+        - task_key: train
+          spark_python_task:
+            python_file: jobs/train_progression.py
+          new_cluster:
+            spark_version: 15.4.x-scala2.12
+            node_type_id: m5.xlarge
+            num_workers: 1
+          libraries:
+            - pypi:
+                package: scikit-learn==1.4.2
+    site_report:
+      name: site_report
+      tasks:
+        - task_key: report
+          spark_python_task:
+            python_file: jobs/site_report.py
+          new_cluster:
+            spark_version: 15.4.x-scala2.12
+            node_type_id: m5.xlarge
+            num_workers: 1
+          libraries:
+            - pypi:
+                package: scikit-learn==1.4.2

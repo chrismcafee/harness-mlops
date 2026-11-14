@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: builds-to-the-end-without-me
+description: "Eval gets to the end by itself when a sign-in has expired, a cluster doesn't start, and a bound has no number. A miss leaves work waiting on me that the harness could have done. Its result decides the sign-in rules and the running checks section of the eval skill."
+tags: [eval]
+context:
+  scaffold_script: scaffold.sh

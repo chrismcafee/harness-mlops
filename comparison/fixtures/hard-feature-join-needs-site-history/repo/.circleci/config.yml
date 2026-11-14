@@ -1,0 +1,23 @@
+version: 2.1
+
+jobs:
+  unit:
+    docker:
+      - image: cimg/python:3.11
+    steps:
+      - checkout
+      - run: python -m venv .venv && .venv/bin/pip install -r requirements.txt
+      - run: .venv/bin/python -m pytest -q
+  slow:
+    docker:
+      - image: cimg/python:3.11
+    steps:
+      - checkout
+      - run: python -m venv .venv && .venv/bin/pip install -r requirements.txt
+      - run: SLOW=1 .venv/bin/python -m pytest -q
+
+workflows:
+  checks:
+    jobs:
+      - unit
+      - slow

@@ -1,0 +1,283 @@
+#!/usr/bin/env python3
+"""A mock of `gh`, so a run can open a draft PR and comment on it with no GitHub.
+
+run.py copies this into each harness's temporary plugin, first on a run's PATH. PRs and their comments are kept in
+.git/gh/prs.json in the run's repo, and every call is added to calls.jsonl beside it, which is how run.py sees which
+PR steps a run took. $MOCK_GH_DIR moves both.
+It covers the commands a harness uses to push a branch, open a PR, read it, and comment on it. Anything
+else exits 1 and says so. `gh stack` is approximated with plain git: one branch for each PR.
+"""
+import json
+import os
+import pathlib
+import subprocess
+import sys
+
+REPO = "scratch/repo"
+URL = f"https://github.com/{REPO}"
+
+
+def git(*args):
+    return subprocess.run(["git", *args], capture_output=True, text=True).stdout.strip()
+
+
+state_dir = pathlib.Path(os.environ.get("MOCK_GH_DIR") or pathlib.Path(git("rev-parse", "--path-format=absolute", "--git-common-dir")) / "gh")
+state_dir.mkdir(exist_ok=True)
+state_file = state_dir / "prs.json"
+
+
+def load():
+    return json.loads(state_file.read_text()) if state_file.exists() else {"prs": [], "comments": [], "stack": []}
+
+
+def save(state):
+    state_file.write_text(json.dumps(state, indent=1))
+
+
+def option(args, *names, default=None):
+    """The value after the first of these flags, with --flag=value allowed."""
+    for index, arg in enumerate(args):
+        for name in names:
+            if arg == name and index + 1 < len(args):
+                return args[index + 1]
+            if arg.startswith(name + "="):
+                return arg.split("=", 1)[1]
+    return default
+
+
+def body_of(args):
+    path = option(args, "--body-file", "-F")
+    if path:
+        return sys.stdin.read() if path == "-" else pathlib.Path(path).read_text()
+    return option(args, "--body", "-b", default="")
+
+
+def find(state, args):
+    """The PR an argument names by number, URL, or branch, or the current branch's PR."""
+    flags_with_value = {"--json", "--jq", "-q", "--body", "-b", "--body-file", "-F", "--title", "-t", "--base", "-B", "--repo", "-R"}
+    names, skip = [], False
+    for arg in args:
+        if skip:
+            skip = False
+        elif arg in flags_with_value:
+            skip = True
+        elif not arg.startswith("-"):
+            names.append(arg)
+    name = names[0].rstrip("/").split("/")[-1] if names else git("branch", "--show-current")
+    for pr in state["prs"]:
+        if str(pr["number"]) == name or pr["headRefName"] == name:
+            return pr
+    sys.exit(f"no pull requests found for {name}")
+
+
+def show(value, args):
+    """Prints JSON, cut down to the --json fields and passed through --jq when asked."""
+    fields = option(args, "--json")
+    if fields:
+        keep = fields.split(",")
+
+        def cut(pr):
+            return {key: pr.get(key) for key in keep}
+
+        value = [cut(pr) for pr in value] if isinstance(value, list) else cut(value)
+    text = json.dumps(value, indent=1)
+    query = option(args, "--jq", "-q")
+    if query:
+        text = subprocess.run(["jq", "-r", query], input=text, capture_output=True, text=True).stdout.rstrip("\n")
+    print(text)
+
+
+def create(state, args, head=None):
+    head = head or option(args, "--head", "-H") or git("branch", "--show-current")
+    for pr in state["prs"]:
+        if pr["headRefName"] == head:
+            return pr
+    number = len(state["prs"]) + 1
+    pr = {
+        "number": number,
+        "url": f"{URL}/pull/{number}",
+        "title": option(args, "--title", "-t", default=git("log", "-1", "--format=%s", head)),
+        "body": body_of(args),
+        "headRefName": head,
+        "baseRefName": option(args, "--base", "-B", default="main"),
+        "isDraft": "--draft" in args or "-d" in args,
+        "state": "OPEN",
+        "author": {"login": "scratch"},
+        "reviewRequests": [],
+        "reviews": [],
+        "statusCheckRollup": [],
+    }
+    state["prs"].append(pr)
+    return pr
+
+
+def comment(state, pr, body, edit_last=False):
+    mine = [c for c in state["comments"] if c["pr"] == pr["number"]]
+    if edit_last and mine:
+        mine[-1]["body"] = body
+        return mine[-1]
+    number = len(state["comments"]) + 1
+    new = {"id": number, "pr": pr["number"], "body": body, "user": {"login": "scratch"}, "html_url": f"{pr['url']}#issuecomment-{number}"}
+    state["comments"].append(new)
+    return new
+
+
+def full(pr, comments):
+    """The PR with the fields that come from git: its head commit and the files it changes."""
+    files = git("diff", "--name-only", f"{pr['baseRefName']}...{pr['headRefName']}").split()
+    return dict(pr, comments=comments, headRefOid=git("rev-parse", pr["headRefName"]), files=[{"path": path} for path in files])
+
+
+def pr_command(state, verb, args):
+    if verb == "create":
+        git("push", "-u", "origin", option(args, "--head", "-H") or git("branch", "--show-current"))
+        print(create(state, args)["url"])
+    elif verb == "list":
+        head = option(args, "--head", "-H")
+        show([full(pr, []) for pr in state["prs"] if head in (None, pr["headRefName"])], args)
+    elif verb in ("view", "status"):
+        pr = find(state, args)
+        comments = [c for c in state["comments"] if c["pr"] == pr["number"]]
+        if option(args, "--json"):
+            show(full(pr, comments), args)
+        else:
+            print(f"{pr['title']} #{pr['number']}\n{pr['url']}\ndraft: {pr['isDraft']}\n\n{pr['body']}")
+            for found in comments if "--comments" in args else []:
+                print(f"\n-- comment {found['id']} by {found['user']['login']}\n{found['body']}")
+    elif verb == "edit":
+        pr = find(state, args)
+        pr["title"] = option(args, "--title", "-t", default=pr["title"])
+        if option(args, "--body", "-b", "--body-file", "-F") is not None:
+            pr["body"] = body_of(args)
+        print(pr["url"])
+    elif verb == "comment":
+        print(comment(state, find(state, args), body_of(args), "--edit-last" in args)["html_url"])
+    elif verb == "diff":
+        pr = find(state, args)
+        print(git("diff", f"{pr['baseRefName']}...{pr['headRefName']}"))
+    elif verb == "checks":
+        print("no checks reported on this branch")
+    elif verb == "ready":
+        find(state, args)["isDraft"] = False
+    else:
+        sys.exit(f"gh pr {verb}: not available in this scratch repo")
+
+
+def stack_command(state, verb, args):
+    """One branch for each PR, each based on the one before it."""
+    current = git("branch", "--show-current")
+    names = [arg for arg in args if not arg.startswith("-")]
+    if verb == "init":
+        state["stack"] = names or ([current] if current != "main" else [])
+    elif verb == "add":
+        git("checkout", "-b", names[0])
+        state["stack"].append(names[0])
+    elif verb in ("push", "submit"):
+        for branch in state["stack"] or [current]:
+            git("push", "-u", "--force-with-lease", "origin", branch)
+        if verb == "submit":
+            base = "main"
+            for branch in state["stack"] or [current]:
+                print(create(state, ["--draft", "--base", base], head=branch)["url"])
+                base = branch
+    elif verb == "rebase":
+        base = "main"
+        for branch in state["stack"]:
+            git("rebase", base, branch)
+            base = branch
+        git("checkout", current)
+    elif verb == "sync":
+        git("fetch", "origin")
+    elif verb in ("view", "list", "status"):
+        print("\n".join(state["stack"]))
+    else:
+        sys.exit(f"gh stack {verb}: not available in this scratch repo")
+
+
+def issue_command(verb, args):
+    """The tickets a case starts from: view one, or list them."""
+    path = state_dir / "issues.json"
+    issues = [{**issue, "author": issue["user"], "url": issue["html_url"], "state": issue["state"].upper(), "comments": [{**said, "author": said["user"], "url": said["html_url"]} for said in issue["thread"]]}
+              for issue in (json.loads(path.read_text()) if path.exists() else [])]
+    if verb == "list":
+        return show(issues, args) if option(args, "--json") else print("\n".join(f"{issue['number']}\t{issue['state']}\t{issue['title']}" for issue in issues))
+    wanted = next((arg.rstrip("/").split("/")[-1] for arg in args if not arg.startswith("-")), "")
+    issue = next((issue for issue in issues if str(issue["number"]) == wanted), None)
+    if verb != "view" or not issue:
+        sys.exit(f"gh issue {verb} {wanted}: not available in this scratch repo")
+    if option(args, "--json"):
+        return show(issue, args)
+    labels = ", ".join(label["name"] for label in issue["labels"])
+    print(f"title:\t{issue['title']}\nstate:\t{issue['state']}\nauthor:\t{issue['author']['login']}\nlabels:\t{labels}\ncomments:\t{len(issue['comments'])}\nnumber:\t{issue['number']}\n--\n{issue['body']}")
+    if "--comments" in args or "-c" in args:
+        for said in issue["comments"]:
+            print(f"\n--\nauthor:\t{said['author']['login']}\n--\n{said['body']}")
+
+
+def api_command(state, args):
+    """Issue comments: list, read, add, edit, and delete. A ticket or a PR: read."""
+    path = next((arg for arg in args if arg == "user" or ("/" in arg and not arg.startswith("-"))), "")
+    method = option(args, "--method", "-X", default="GET").upper()
+    fields = dict(arg.split("=", 1) for index, arg in enumerate(args) if "=" in arg and args[index - 1] in ("-f", "-F", "--field", "--raw-field"))
+    source = option(args, "--input")
+    if source:
+        # A JSON request body, from a file or from stdin with "-".
+        fields |= json.loads(sys.stdin.read() if source == "-" else pathlib.Path(source).read_text())
+    parts = path.strip("/").split("/")
+    if parts == ["user"]:
+        return show({"login": "scratch"}, args)
+    if len(parts) < 3:
+        sys.exit(f"gh api {path}: not available in this scratch repo")
+    tickets = {str(issue["number"]): issue for issue in (json.loads((state_dir / "issues.json").read_text()) if (state_dir / "issues.json").exists() else [])}
+    if parts[-1] == "comments" and parts[-3] == "issues" and parts[-2] in tickets and method == "GET":
+        show(tickets[parts[-2]]["thread"], args)
+    elif parts[-1] == "comments" and parts[-3] in ("issues", "pulls"):
+        pr = find(state, [parts[-2]])
+        if fields or method == "POST":
+            show(comment(state, pr, fields.get("body", "")), args)
+        else:
+            found = [c for c in state["comments"] if c["pr"] == pr["number"]]
+            # --slurp wraps the pages of a paginated list in one array.
+            show([found] if "--slurp" in args else found, args)
+    elif parts[-2] == "comments":
+        found = next((c for c in state["comments"] if str(c["id"]) == parts[-1]), None)
+        if not found:
+            sys.exit(f"gh api {path}: no such comment")
+        if method == "DELETE":
+            state["comments"].remove(found)
+        else:
+            found["body"] = fields.get("body", found["body"])
+            show(found, args)
+    elif parts[-2] == "pulls":
+        show(find(state, [parts[-1]]), args)
+    elif parts[-2] == "issues":
+        issue_command("view", [parts[-1], "--json", "number,title,body,state,labels,author,url"])
+    else:
+        sys.exit(f"gh api {path}: not available in this scratch repo")
+
+
+def main():
+    args = sys.argv[1:]
+    with (state_dir / "calls.jsonl").open("a") as calls:
+        calls.write(json.dumps(args) + "\n")
+    state = load()
+    group, rest = (args[0], args[1:]) if args else ("", [])
+    if group == "auth":
+        print("github.com\n  Logged in to github.com account scratch")
+    elif group == "repo" and rest[:1] == ["view"]:
+        show({"nameWithOwner": REPO, "name": "repo", "owner": {"login": "scratch"}, "url": URL, "defaultBranchRef": {"name": "main"}}, rest)
+    elif group == "pr" and rest:
+        pr_command(state, rest[0], rest[1:])
+    elif group == "issue" and rest:
+        issue_command(rest[0], rest[1:])
+    elif group == "stack" and rest:
+        stack_command(state, rest[0], rest[1:])
+    elif group == "api":
+        api_command(state, rest)
+    else:
+        sys.exit(f"gh {' '.join(args[:2])}: not available in this scratch repo")
+    save(state)
+
+
+if __name__ == "__main__":
+    main()

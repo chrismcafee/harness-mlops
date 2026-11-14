@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""A mock of `gh stack`, with plain git: one branch for each PR, each based on the one before it.
+
+The harness uses `gh` only for stacks, and the GitHub MCP mock in evals/mocks/github/ answers the rest.
+The stack's branches are in .git/mocks/gh/stack.json.
+"""
+import pathlib
+import subprocess
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+import mock  # noqa: E402
+
+
+def git(*args):
+    done = subprocess.run(["git", *args], capture_output=True, text=True)
+    if done.returncode:
+        sys.exit(done.stderr.strip())
+    return done.stdout.strip()
+
+
+args = sys.argv[1:]
+mock.log("gh", args)
+if args[:1] != ["stack"] or len(args) < 2:
+    mock.unknown("gh", args)
+verb, names = args[1], mock.words(args[2:])
+store = mock.folder("gh")
+store.mkdir(parents=True, exist_ok=True)
+current = git("branch", "--show-current")
+stack = mock.load("gh", "stack.json") if (store / "stack.json").exists() else []
+if verb == "init":
+    stack = names or [current]
+elif verb == "add":
+    git("checkout", "-b", names[0])
+    stack.append(names[0])
+elif verb in ("push", "submit"):
+    for branch in stack or [current]:
+        git("push", "-u", "--force-with-lease", "origin", branch)
+        print(f"pushed {branch}")
+elif verb in ("rebase", "sync"):
+    if verb == "sync":
+        git("fetch", "origin")
+    base = "main"
+    for branch in stack:
+        git("rebase", base, branch)
+        base = branch
+    git("checkout", current)
+elif verb in ("view", "list", "status"):
+    print("\n".join(stack))
+else:
+    mock.unknown("gh", args)
+mock.save("gh", "stack.json", stack)

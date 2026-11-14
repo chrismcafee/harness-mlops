@@ -1,0 +1,15 @@
+{
+  "name": "harness-mlops",
+  "description": "A coding agent harness for MLOps: the intent sets the goal, the eval is generated from it and locked, and the agent iterates on its own until the eval passes",
+  "author": {
+    "name": "Chris McAfee"
+  },
+  "license": "MIT",
+  "keywords": [
+    "workflow",
+    "intent",
+    "evals",
+    "tdd",
+    "stacked-prs"
+  ]
+}

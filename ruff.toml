@@ -1,0 +1,5 @@
+# Without this file, ruff applies the rules in a user-level config.
+line-length = 160
+
+[lint]
+select = ["E4", "E7", "E9", "F", "B"]

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: proves-each-line-from-its-own-output
+description: "Given recorded passes, the referee opens the output behind each one and accepts only what it shows. A miss tells me a branch is ready on evidence that doesn't hold, and doubting good evidence sends me to check it all myself. Its result decides the referee's prompt and its model."
+tags: [eval]
+context:
+  scaffold_script: scaffold.sh

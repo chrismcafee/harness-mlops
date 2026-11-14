@@ -1,0 +1,255 @@
+<!doctype html><meta charset="utf-8"><style>
+:root{--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--head:#f6f8fa;--code:#818b981f;--av:#54aeff;--me:#ffe8a3;--add:#dafbe1;--del:#ffebe9;--ag:#8250df;--agt:#efe7fd;--ok:#1a7f37;--no:#d1242f;--db:#2272b4;--dbon:#e3eef7;--dbnav:#f6f7f9;--lin:#5e6ad2}
+.dark{--bg:#0d1117;--fg:#f0f6fc;--mut:#9198a1;--line:#3d444d;--head:#151b23;--code:#656c7633;--av:#1f6feb;--me:#4d3f12;--add:#12361f;--del:#3f1a1d;--ag:#b08cff;--agt:#2a2145;--ok:#3fb950;--no:#f85149;--db:#4299e0;--dbon:#17304a;--dbnav:#11171c;--lin:#8b95f0}
+*{box-sizing:border-box}body{margin:0;padding:10px;width:920px;background:var(--bg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--fg)}
+h2{font-size:20px;margin:0 0 4px;line-height:1.3}p{margin:0 0 10px}ul{margin:0 0 18px;padding-left:22px}li{margin:4px 0}.d{color:var(--mut)}.red{color:var(--no)}.good{color:var(--ok);font-weight:600}
+code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);border-radius:6px;padding:2px 5px}
+/* The steps and the caption */
+.s{display:flex;align-items:center;justify-content:space-between}
+.g{width:176px;border:2px solid var(--line);border-radius:10px;padding:7px 0;text-align:center;color:var(--mut);line-height:1.35}.g b{display:block;font-size:16px}.g span{font-size:12px}
+.g.on{color:#0b0b0b}.u.on{background:#ffe8a3;border-color:#c98a00}.a.on{background:#cde2fb;border-color:#2a78d6}
+.w{flex:1;text-align:center;color:var(--mut);font-size:12px;line-height:1.35}.w svg{display:block;margin:auto}.w.hot{color:var(--no);font-weight:600}
+.t{height:48px;display:flex;align-items:center;gap:9px;font-size:15px}.t b{color:#fff;background:#8250df;border-radius:20px;padding:1px 10px;font-size:12px;white-space:nowrap}.t b.me{background:#9a6700}
+/* Every tool's window */
+.b{position:relative;height:484px;border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}.top{height:44px;flex:none;background:var(--head);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 16px}.m{flex:1;padding:16px;position:relative}
+.mouse{position:absolute;filter:drop-shadow(0 1px 2px #0006);z-index:3}.btn{position:relative;border:1px solid var(--line);background:var(--head);border-radius:6px;padding:5px 14px;font-weight:600}.down{box-shadow:0 0 0 4px #ffc83d}
+/* What an agent changed is purple. What a person is on is yellow */
+.agent,.person{position:relative}.agent{box-shadow:0 0 0 2px #8250df}.person{box-shadow:0 0 0 2px #c98a00}.tag{position:absolute;right:14px;top:-12px;background:#8250df;color:#fff;border-radius:20px;padding:0 10px;font-size:12px;line-height:22px;font-weight:700;z-index:2}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;white-space:nowrap;height:34px}tr.hot td{background:var(--me)}.agent tr.hot td{background:var(--agt)}
+/* Terminal */
+.term{font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}.term .top{height:32px;gap:8px;padding:0 13px;font-size:12.5px;color:var(--mut)}.term u{width:12px;height:12px;border-radius:50%;background:#ff5f57}.term u+u{background:#febc2e}.term u+u+u{background:#28c840}.term .top span{margin:auto;padding-right:52px}
+.in{padding:16px 22px}.logo{border:1px solid var(--line);border-radius:8px;padding:8px 13px;width:400px;margin-bottom:14px}.turn{margin-top:12px;padding-left:24px;text-indent:-24px}.logo+.turn,.turn:first-child{margin-top:0}.you{background:var(--head);margin-left:-8px;margin-right:-8px;padding:5px 8px 5px 32px;border-radius:4px}.you.me{background:var(--me)}.cmd{color:var(--ag)}.cur{background:var(--fg)}
+.args{margin:4px 0 0 24px;font-size:14px;line-height:1.75}.args div{white-space:nowrap}.args span{display:inline-block;width:92px;color:var(--mut)}.args .wide{width:330px;color:var(--fg)}.run{margin:8px 0 0 24px;font-size:14px}
+.f{border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:6px 0 0 24px;font:13px/1.75 ui-monospace,SFMono-Regular,Menlo,monospace}.f div{white-space:pre;padding:0 12px}.f .y{background:var(--add)}.f .x{background:var(--del)}
+.two{display:flex;gap:14px}.doc{flex:1;border:1px solid var(--line);border-radius:6px;padding:8px 14px 12px;font-size:13px;line-height:1.9;height:246px;position:relative;white-space:nowrap}.doc b{display:block}.dim{opacity:.4}
+/* Linear */
+.lin{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.lin .top{background:var(--bg);color:var(--mut)}.lin .top b{color:var(--fg);font-weight:500}.lin .m{display:flex;padding:0}.tk{flex:1;padding:22px 26px;font-size:15px;position:relative}.tk h2{font-size:23px;font-weight:600;margin-bottom:10px}
+.side{width:250px;border-left:1px solid var(--line);padding:16px 18px;font-size:13px}.side div{display:flex;align-items:center;height:40px}.side span{width:80px;color:var(--mut)}.side b{font-weight:500;display:flex;align-items:center;gap:8px}.side i{width:20px;height:20px;border-radius:50%;background:var(--lin);color:#fff;font:600 11px/20px sans-serif;text-align:center}.side em{font-style:normal;font-size:12px;border:1px solid var(--line);border-radius:20px;padding:1px 9px;display:flex;align-items:center;gap:5px}.side u{width:8px;height:8px;border-radius:50%}
+.cm{margin-top:24px;font-size:13px}.cm>div{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-top:8px}.cm i{display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--mut);color:var(--bg);font:600 11px/20px sans-serif;text-align:center;margin-right:8px}.cm p{margin:6px 0 0;font-size:14px}.at{color:var(--lin)}.url{position:relative;margin-left:auto;font:13px ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid var(--line);border-radius:6px;padding:4px 10px}.url em{position:absolute;right:0;top:32px;font:600 12px/24px sans-serif;background:var(--fg);color:var(--bg);border-radius:6px;padding:0 10px}mark{background:var(--me);color:var(--fg)}
+/* GitHub */
+.gh .top{gap:22px}.gh .top b{font-size:15px;margin-right:14px}.gh .top span{height:44px;line-height:44px;color:var(--mut)}.gh .top .on{color:var(--fg);font-weight:600;border-bottom:2px solid #fd8c73}
+.c{border:1px solid var(--line);border-radius:6px;position:relative}.c+.c{margin-top:14px}.c>.ch{background:var(--head);border-bottom:1px solid var(--line);border-radius:6px 6px 0 0;padding:0 14px;height:38px;color:var(--mut);display:flex;align-items:center;gap:8px}.ch b{color:var(--fg)}.ch i{width:22px;height:22px;border-radius:50%;background:var(--av);color:#fff;font:600 11px/22px sans-serif;text-align:center}.c>.cb{padding:10px 14px 12px;position:relative}.cb table{table-layout:fixed}.cb th:nth-child(1){width:47%}.cb th:nth-child(3){width:15%}.by{margin-left:auto;display:flex;align-items:center;gap:6px}.sum{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+blockquote{display:flex;gap:16px;margin:0 0 10px;padding:3px 0 3px 14px;border-left:4px solid var(--line);color:var(--mut)}blockquote span:last-child{margin-left:auto}
+.ci{border:1px solid var(--line);border-radius:6px;margin-top:16px;position:relative}.ci div{display:flex;align-items:center;gap:11px;height:58px;padding:0 16px;font-size:15px}.ci div+div{border-top:1px solid var(--line)}.ci span:last-child{margin-left:auto;color:var(--mut);font-size:13px;white-space:nowrap}.ci .note{font-size:13px;white-space:nowrap}.ci i{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--line);color:#fff;font:700 11px/14px sans-serif;text-align:center}.ci .on{border:3px solid #bf8700;border-right-color:var(--line)}.ci .ok{background:#1f883d;border-color:#1f883d}.ci .no{background:#d1242f;border-color:#d1242f}
+.pull{display:flex;gap:26px}.pull>div:first-child{flex:1}.state{display:inline-block;color:#fff;font-weight:600;border-radius:20px;padding:4px 14px;margin-right:9px;background:#59636e}.state.open{background:#1f883d}.log{margin:18px 0;padding-left:16px;border-left:2px solid var(--line);line-height:2.1;height:92px}.log b,.who{color:var(--fg)}.box{border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:flex;align-items:center}.box .btn{margin-left:auto}.box p{margin:0}.r{width:230px;font-size:13px}.r>div{position:relative;border-bottom:1px solid var(--line);padding:10px 0;color:var(--mut)}.r b{display:block;margin-bottom:4px}.r u{display:inline-block;width:8px;height:8px;border-radius:50%;background:#bf8700;margin-left:8px}.r em{font-style:normal;color:var(--fg)}
+.pop{position:absolute;top:34px;left:0;right:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);box-shadow:0 6px 18px #0003;z-index:2;color:var(--fg)}.pop p{margin:0;padding:8px 12px;position:relative}.pop p+p{border-top:1px solid var(--line)}.pop .hot{background:var(--me)}
+/* Databricks */
+.db .top{background:var(--dbnav);font-size:15px}.db .m{display:flex;padding:0}.nav{width:158px;background:var(--dbnav);padding:12px 8px;font-size:13.5px}.nav div{padding:7px 12px;border-radius:4px;position:relative}.nav .on{background:var(--dbon);color:var(--db);font-weight:600}.nav .down{background:var(--me);color:var(--fg)}
+.tree{width:138px;border-right:1px solid var(--line);padding:14px 12px;font-size:13px;line-height:2}.tree b{background:var(--dbon);color:var(--db);border-radius:4px;padding:3px 8px;margin-left:22px}.data{flex:1;padding:16px 20px;position:relative}.tabs{display:flex;gap:22px;margin:8px 0 14px;border-bottom:1px solid var(--line);color:var(--mut)}.tabs b{color:var(--db);border-bottom:3px solid var(--db);margin-bottom:-1px}.tabs>*{padding-bottom:6px}
+.db th,.db td{border-width:0 0 1px}.db th{line-height:1.25;color:var(--mut);font-size:13px}.db th span{display:block;font-weight:400;font-size:11px}.db td{font-size:13.5px}.db td a{color:var(--db)}.db td u{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}.db .ci .on{border-color:var(--db);border-right-color:var(--line)}
+.bars{margin-top:16px;border:1px solid var(--line);border-radius:4px;padding:10px 16px 8px}.bars p{margin:0 0 4px}.bars div{display:flex;align-items:center;gap:12px;height:28px}.bars span{width:180px;color:var(--mut)}.bars u{height:16px}
+</style><body><div class=s id=s></div><div class=t id=t></div><div id=screen></div>
+<script>
+const q=new URLSearchParams(location.search);if(q.has("dark"))document.body.className="dark"
+const C=x=>`<code>${x}</code>`
+const LOGO=`<svg viewBox="0 0 24 24" width=16 height=16><path fill="#d97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>`
+const mouse=(x,y)=>`<svg class=mouse style="left:${x}px;top:${y}px" width=22 height=26 viewBox="0 0 22 26"><path d="M2 2v19l5-5 3.400 8 3.600-1.600L10.600 15H18z" fill="#111" stroke="#fff" stroke-width=1.600 /></svg>`
+const tag=x=>`<span class=tag>${x} by harness-mlops</span>`
+
+// Terminal
+const shell=body=>`<div class="b term"><div class=top><u></u><u></u><u></u><span>Terminal: claude</span></div><div class=in>${body}</div></div>`
+const dot=done=>`<span style="color:var(--${done?"ok":"mut"})">⏺</span>`
+const says=x=>`<div class=turn><span>⏺</span> ${x}</div>`
+const entered=(x,me=1)=>`<div class="turn you ${me?"me":""}">❯ ${x}</div>`
+const typing=x=>entered(x+"<span class=cur>&nbsp;</span>",0)
+const tool=(name,arg,done,result="")=>`<div class=turn>${dot(done)} <b>${name}</b>(${arg})</div>${result&&`<div class="run ${done?"":"d"}" style="margin-top:0">⎿ &nbsp;${result}</div>`}`
+// The software engineer answers: an empty prompt, the words typed, then the line in yellow once it's entered
+const answer=(stage,txt,words,screen)=>[[stage,"me",txt,screen(typing("")),900],...[...Array(Math.ceil(words.length/2)-1)].map((_,i)=>[stage,"me",txt,screen(typing(words.slice(0,i*2+2))),120]),[stage,"me",txt,screen(typing(words)),500],[stage,"me",txt,screen(entered(words)),1000]]
+// The mouse moves left to right under the first line as the software engineer reads, then holds
+const sweep=(stage,txt,from,to,hold,screen,n=9)=>[...Array(n)].map((_,i)=>[stage,"me",txt,screen(Math.round(from+(to-from)*i/(n-1))),i==0?500:i==n-1?hold:130])
+
+// Linear
+const LINEAR=`<svg viewBox="0 0 24 24" width=17 height=17><path fill="var(--lin)" d="M2.886 4.180A11.982 11.982 0 0 1 11.990 0C18.624 0 24 5.376 24 12.009c0 3.640-1.620 6.903-4.180 9.105L2.887 4.180ZM1.817 5.626l16.556 16.556c-.524.330-1.075.620-1.650.866L.951 7.277c.247-.575.537-1.126.866-1.650ZM.322 9.163l14.515 14.515c-.710.172-1.443.282-2.195.322L0 11.358a12 12 0 0 1 .322-2.195Zm-.170 4.862 9.823 9.824a12.020 12.020 0 0 1-9.824-9.824Z"/></svg>`
+const PROGRESS=`<svg width=14 height=14 viewBox="0 0 14 14"><circle cx=7 cy=7 r=6 fill=none stroke="#f2c94c" stroke-width=1.500 /><path d="M7 3.500a3.500 3.500 0 0 1 0 7z" fill="#f2c94c"/></svg>`
+const HIGH=`<svg width=14 height=14 viewBox="0 0 14 14" fill="var(--mut)"><rect x=1 y=8 width=3 height=5 rx=1 /><rect x=5.500 y=5 width=3 height=8 rx=1 /><rect x=10 y=2 width=3 height=11 rx=1 /></svg>`
+const FIELDS=[["Status",PROGRESS+"In Progress"],["Priority",HIGH+"High"],["Assignee","<i>C</i>Christopher"],["Labels","<em><u style='background:#eb5757'></u>bug</em><em><u style='background:#26b5ce'></u>data</em>"],["Project","Feed loader"]]
+const URL_="https://linear.example/DATA-142"
+// The ticket, with the mouse at x and y. n is how many letters of the link the mouse has selected, and copied is whether it's on the clipboard.
+const ticket=(x,y,n,copied)=>`<div class="b lin"><div class=top>${LINEAR}<span>Data platform &rsaquo; <b>DATA-142</b></span><span class=url><mark>${URL_.slice(0,n||0)}</mark>${URL_.slice(n||0)}${copied?"<em>Copied</em>":""}${n==null?"":mouse(8+n*7.83,14)}</span></div><div class=m><div class=tk><h2>Load feeds with no source schema</h2><p>2 of 39 feeds are missing from ${C("clean.rows")}. The loader seems to drop a feed when it has no source schema.</p><p><b>Acceptance criteria</b></p><ul><li>Every feed loads, with or without a source schema<li>The feeds that load today don't change</ul><div class=cm><b>Activity</b><div><i>M</i><b>Engineering manager</b> <span class=d>2 hours ago</span><p><span class=at>@Christopher</span> can you take a look at this?</p></div></div></div><div class=side>${FIELDS.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join("")}</div></div>${n==null?mouse(x,y):""}</div>`
+
+// Intent, in the terminal
+const CMD="/harness-mlops:intent",LINK=" "+URL_
+const HELLO=`<div class=logo><span style="color:#d97757">✻</span> <b>Claude Code</b><div class=d style="font-size:13px">~/feed-loader</div></div>`
+const command=n=>shell(HELLO+typing(`<span class=cmd>${CMD.slice(0,n)}</span>${n>CMD.length?` <mark>${URL_}</mark>`:""}`)+(n&&n<=CMD.length?`<div class=run><span class=cmd>${CMD}</span> &nbsp;<span class=d>Start the loop from a ticket</span></div>`:""))
+const ran=me=>HELLO+entered(`<span class=cmd>${CMD}</span>${LINK}`,me)
+const fetch=done=>tool("linear - RetrieveEntities","DATA-142",done,done?"Load feeds with no source schema":"Fetching the ticket...")
+// The scout agent, with n of the things it reads marked done
+const LOOK=["loader.py and its tests","clean.rows, and the jobs that read it","earlier tickets on the loader"]
+const scout=n=>`<div class=turn>${dot(n==3)} <b>harness-mlops:scout</b></div><div class=args>${LOOK.slice(0,n+1).map((x,i)=>`<div><span class=wide>${x}</span>${i<n?"<b class=good>read</b>":"<b class=d>...</b>"}</div>`).join("")}</div>`
+const ASK=says("Which schema should those feeds load with, the default or one inferred from the file?")
+const interview=(n,rest="")=>shell(ran(0)+fetch(1)+scout(n)+rest)
+const GOAL=["A feed with no source schema loads every row","Row counts match main for the other 37 feeds","clean.rows has the same columns as main","build_features gives the same output as main","A missing file still raises an error","load_feeds is at most 2 minutes slower","train_model gives the same predictions"]
+const CHECKS=["The new test passes, and 120 rows load","compare_counts prints 0 of 37 feeds differ","compare_schema prints 0 of 64 columns differ","compare_rows prints 0 rows differ","The missing file test passes","load_minutes is within 2 of main's","compare_rows prints 0 rows differ"]
+const doc=(name,head,lines,cls,x)=>`<div class="doc ${cls}"><b class=d>${name}</b><b>${head}</b>${lines.map((l,i)=>`${i+1}. ${l}`).join("<br>")}${x==null?"":mouse(x,72)}</div>`
+// intent.md and eval.md side by side. on is the one being read, and x is how far the mouse has read
+const files=(n,on,x,rest="")=>shell(`${says("Writing the goal, and a check for each line of it")}<div class=two style="margin-top:14px">${doc("intent.md","## Done",GOAL,on==0?"person":on==1?"dim":"",on==0?x:null)}${n>1?doc("eval.md","## Checks",CHECKS,on==1?"person":on==0?"dim":"",on==1?x:null):"<div style='flex:1'></div>"}</div>${rest}`)
+const APPROVE=says("<b>intent.md</b> and <b>eval.md</b> are ready, with 7 checks. Do you approve them?")
+
+// The harness starting a stage's skill, after the last lines of the conversation. The args show once it's running.
+const WHERE=[["worktree","~/feed-loader"],["branch","load-rows"],["base","main"],["folder","~/.local/state/harness-mlops/outputs/feed-loader-3f9c2a1e/load-rows"]]
+const skill=(before,name,args,note)=>shell(`${before}<div class=turn>${dot(note)} <span class=cmd>/harness-mlops:${name}</span></div>${note?`<div class=args>${args.map(([k,v])=>`<div><span>${k}</span>${v}</div>`).join("")}</div><div class="d run">⎿ &nbsp;${note}</div>`:""}`)
+const toBuild=note=>skill(APPROVE+entered("approved",0),"build",WHERE,note)
+const toEval=note=>skill(says("The build is done, and its tests pass. Draft PR #42 is open."),"eval",[...WHERE,["PR","#42, a draft"]],note)
+const backToBuild=note=>skill(says("The train_model job failed, and so did the column check. This PR caused both."),"build",[...WHERE,["PR","#42, a draft"],["fails","<b class=red>train_model gives the same predictions as main</b>"],["","<b class=red>clean.rows has the same columns as main</b>"],["outputs","out/2f81d0c4a97e-train_model.txt"],["","out/6bd46466c1be-compare_schema.txt"],["cause","DEFAULT_SCHEMA has loaded_at as a string"]],note)
+
+// Build, in the terminal
+const diff=code=>`<div class=f>${code.split("\n").map(l=>`<div class="${l[0]=="+"?"y":l[0]=="-"?"x":""}">${l}</div>`).join("")}</div>`
+const TEST=tool("Write","tests/test_loader.py",1)+diff(`+def test_no_schema_loads_every_row():
++    rows = load_feed(feed("no_schema"))
++    assert len(rows) == 120`)
+const pytest=result=>tool("Bash","pytest tests/test_loader.py",result,result||"Running...")
+const RED=pytest("<b class=red>1 failed</b>, as expected with no fix yet"),GREEN=pytest("<b class=good>1 passed</b>")
+const CODE=tool("Update","loader.py",1)+diff(` def load_feed(feed):
+     schema = feed.source_schema
+     if schema is None:
+-        return
++        log.warning("%s has no source schema, using the default", feed.name)
++        schema = DEFAULT_SCHEMA
+     return read_rows(feed.path, schema)`)
+const LOG="databricks jobs get-run-output 1042"
+const log=`<div class=args><div class=d>[dev] train_model, failed after 4m</div><div>Traceback (most recent call last):</div><div>&nbsp; File "train_model.py", line 58, in split_by_date</div><div>&nbsp; &nbsp; train = rows[rows.loaded_at &lt; cutoff]</div><div class=red>TypeError: loaded_at is a string, not a timestamp</div></div>`
+const CAUSE=says("DEFAULT_SCHEMA in loader.py sets loaded_at to a string. I'll change it to a timestamp.")
+const FIX=tool("Update","loader.py",1)+diff(` DEFAULT_SCHEMA = {
+     "feed": "string",
+-    "loaded_at": "string",
++    "loaded_at": "timestamp",
+ }`)
+const failLog=(done,rest="")=>shell(tool("Bash",LOG,done,done?"":"Fetching the log...")+(done?log+CAUSE:"")+rest)
+
+// GitHub
+const MARK=`<svg viewBox="0 0 16 16" width=24 height=24 fill="var(--fg)"><path d="M8 0c4.420 0 8 3.580 8 8a8.013 8.013 0 0 1-5.450 7.590c-.400.080-.550-.170-.550-.380 0-.270.010-1.130.010-2.200 0-.750-.250-1.230-.540-1.480 1.780-.200 3.650-.880 3.650-3.950 0-.880-.310-1.590-.820-2.150.080-.200.360-1.020-.080-2.120 0 0-.670-.220-2.200.820-.640-.180-1.320-.270-2-.270-.680 0-1.360.090-2 .270-1.530-1.030-2.200-.820-2.200-.820-.440 1.100-.160 1.920-.080 2.120-.510.560-.820 1.280-.820 2.150 0 3.060 1.860 3.750 3.640 3.950-.230.200-.440.550-.510 1.070-.460.210-1.610.550-2.330-.660-.150-.240-.600-.830-1.230-.820-.670.010-.270.380.010.530.340.190.730.900.820 1.130.160.450.680 1.310 2.690.940 0 .670.010 1.300.010 1.490 0 .210-.150.450-.550.380A7.995 7.995 0 0 1 0 8c0-4.420 3.580-8 8-8Z"/></svg>`
+const github=(tab,body)=>`<div class="b gh"><div class=top>${MARK}<b>feed-loader</b>${["Code","Pull requests","Actions"].map(x=>`<span class="${x==tab?"on":""}">${x}</span>`).join("")}</div><div class=m>${body}</div></div>`
+// A comment. did is what the agent just did to it, or "read" while a person reads it
+const comment=(verb,body,did)=>`<div class="c ${did=="read"?"person":did?"agent":""}">${did&&did!="read"?tag(did):""}<div class=ch><i>C</i><span><b>christopher</b> ${verb}</span>${did&&did!="read"?"":`<span class=by>${LOGO}posted by Claude</span>`}</div><div class=cb>${body}</div></div>`
+const PASS="✅ pass",FAIL="❌ fail"
+const TRAIN=[C("train_model")+" gives the same predictions as main","2.4% differ, 2.5% between runs of main",FAIL]
+const rows=[["A feed with no source schema loads every row","all 120 rows load",PASS],["Row counts match main","0 of 37 feeds differ",PASS],[C("clean.rows")+" has the same columns as main","0 of 64 columns differ",PASS],[C("build_features")+" gives the same output as main","0 rows differ",PASS],["A missing file still raises an error","raises "+C("FileNotFoundError"),PASS],[C("load_feeds")+" is at most 2 minutes slower","42.3 minutes, 41.8 on main",PASS],TRAIN]
+const table=(rows,hot=[])=>"<table><tr><th>Check<th>What the run showed<th>Result"+rows.map((r,i)=>`<tr class="${hot.includes(i)?"hot":""}"><td>${r.join("<td>")}`).join("")+"</table>"
+const summary=n=>`<div class=sum><h2 style="margin:0">Test results</h2><span>7 checks: ${7-n} pass, ${n} fail</span></div>`
+// The results comment. first is the first round, where the wrong column type fails two checks, and hot has the rows to highlight.
+const results=(first,did,...hot)=>github("Pull requests",comment("commented on #42",summary(first?2:1)+table(rows.map((r,i)=>first&&i==2?[r[0],"1 of 64 columns differs",FAIL]:first&&i==6?[r[0],"the job failed after 4m",FAIL]:r),hot),did))
+// The reply with the last fail's cause. x is how far the mouse has read.
+const cause=(did,x)=>github("Pull requests",comment("commented on #42",summary(1)+table([TRAIN,["<span class=d>The other 6 checks</span>","",PASS]]))+comment("replied on #42",`<blockquote><span>${TRAIN[0]}</span><span>${TRAIN[1]}</span><span>${FAIL}</span></blockquote><p><b>Changes from run to run, with or without this PR:</b> ${C("train_model")}. The two runs of main differ from each other in 2.5% of rows. This PR's differ from theirs in 2.4% and 2.6%.</p><p style="margin:0"><b>Caused by this PR:</b> nothing.</p>${x==null?"":mouse(x,62)}`,did))
+const TITLE="Load feeds with no source schema"
+// GitHub Actions on the pushed branch, with the first n steps finished.
+const STEPS=[["Lint","","8s"],["Unit tests","","41s"],["Build the package","","19s"],["Deploy to dev",C("databricks bundle deploy -t dev"),"1m 12s"]]
+const ci=n=>github("Actions",`<h2>${TITLE}</h2><div class=d>${n<4?"In progress":"<span class=good>Success</span>"}, triggered by a push to load-rows</div><div class=ci>${STEPS.map(([name,note,time],i)=>`<div><i class="${i<n?"ok":i==n?"on":""}">${i<n?"✓":""}</i><b>${name}</b>${note}<span>${i<n?time:i==n?"running":"queued"}</span></div>`).join("")}</div>`)
+const heading=open=>`<h2>${TITLE} <span class=d style="font-weight:400">#42</span></h2><div style="margin-top:8px"><span class="state ${open?"open":""}">${open?"Open":"Draft"}</span><span class=d><b class=who>christopher</b> wants to merge into ${C("main")} from ${C("load-rows")}</span></div>`
+const opened=github("Pull requests",heading()+`<div style="height:26px"></div>`+comment("opened this pull request as a draft",`<p>https://linear.example/DATA-142</p><p>${C("load_feed()")} skipped any feed with no source schema, with no error or log line. It now loads them with ${C("DEFAULT_SCHEMA")} and logs a warning for each one.</p><h2 style="font-size:17px">Testing</h2><p style="margin:0">A new test loads a feed with no source schema. In dev, each affected job runs on the same data as main.</p>`,"opened"))
+// The PR page. step is 0 as a draft, 1 once it's open, and 2 with a reviewer. at is where the mouse is, and click is whether it's pressed.
+const pull=(step,at,click)=>github("Pull requests",`<div class=pull><div>${heading(step)}<div class="log d"><b>christopher</b> opened this pull request as a draft<br>${step?"<b>christopher</b> marked this pull request as ready for review<br>":""}${step>1?"<b>christopher</b> requested a review from <b>platform-team</b>":""}</div><div class=box>${step?`<p><b>Review required</b><br><span class=d>${step>1?"Waiting on platform-team":"No reviewer yet"}</span></p>`:`<p><b>This pull request is still a draft</b><br><span class=d>It can't be merged yet</span></p><span class="btn ${click?"down":""}">Ready for review${at=="ready"?mouse(70,16):""}</span>`}</div></div><div class=r><div><b>Reviewers</b>${step>1?"<em>platform-team</em><u></u>":"No reviews"}${at=="reviewers"?mouse(66,14):""}${at=="team"?`<div class=pop><p><b style="margin:0">Request a review</b></p><p class="${click?"hot":""}">platform-team${mouse(104,10)}</p></div>`:""}</div><div><b>Assignees</b><em>christopher</em></div><div><b>Labels</b><em>bug</em></div></div></div>${at=="page"?mouse(430,330):at=="clicked"?mouse(535,222):""}`)
+
+// Databricks. click is whether the mouse is pressed on Experiments
+const BRICKS=`<svg width=20 height=22 viewBox="0 0 20 22" fill=none stroke="#ff3621" stroke-width=2 stroke-linejoin=round><path d="M2 6.500 10 11l8-4.500L10 2zM2 11l8 4.500L18 11M2 15.500 10 20l8-4.500"/></svg>`
+const databricks=(page,body,right="",at,click)=>`<div class="b db"><div class=top>${BRICKS}<b>databricks</b><span class="by d">${right}</span></div><div class=m><div class=nav>${["Workspace","Catalog","Jobs &amp; Pipelines","Compute","Experiments","Models"].map(x=>`<div class="${x==page?"on":""} ${click&&x=="Experiments"?"down":""}">${x}${at=="nav"&&x=="Experiments"?mouse(82,14):""}</div>`).join("")}</div>${body}</div></div>`
+const tabs=(on,...all)=>`<div class=tabs>${all.map(x=>x==on?`<b>${x}</b>`:`<span>${x}</span>`).join("")}</div>`
+// The dev jobs at one time of day. Each entry in now is a job's state, "on", "ok", or "no", and its time so far.
+const JOBS=[["[dev] load_feeds",""],["[dev] build_features",""],["[dev] train_model",""],["[dev] train_model","a second run of main, to measure the noise"]]
+const jobs=(clock,...now)=>{
+ const done=now.filter(([state])=>state=="ok").length
+ const status=now.some(([state])=>state=="no")?"<b class=red>1 failed</b>":done==4?"<span class=good>All 4 finished</span>":`${done} of 4 finished`
+ return databricks("Jobs &amp; Pipelines",`<div class=data><h2>Jobs &amp; Pipelines</h2>${tabs("Runs","Jobs &amp; pipelines","Runs")}<div class=d>${status}</div><div class="ci agent">${tag("started")}${JOBS.map(([name,note],i)=>{
+  const [state,time]=now[i]||["","waiting"]
+  return `<div><i class="${state}">${{ok:"✓",no:"✕"}[state]||""}</i><b>${name}</b><span class="note ${state=="no"?"red":"d"}">${state=="no"?"TypeError: loaded_at is a string, not a timestamp":note}</span><span>${{on:"running, ",no:"failed, "}[state]||""}${time}</span></div>`}).join("")}</div></div>`,clock)}
+// The loaded table, with row on highlighted and the mouse x along it. at is "nav" when the mouse is on Experiments.
+const DATA=[["feed_03","1041","18.2","19:04:11"],["feed_07","2210","20.6","19:04:12"],["feed_12","0001","17.9","19:04:15"],["feed_12","0002","18.4","19:04:15"],["feed_27","0001","21.3","19:04:18"],["feed_27","0002","21.1","19:04:18"]]
+const TREE="<div class=tree><span class=d>Catalog</span><br>▾ dev_chris<br>&nbsp; ▾ clean<br><b>rows</b><br>&nbsp; ▸ features<br>&nbsp; ▸ models</div>"
+const catalog=(on,x,at,click)=>databricks("Catalog",TREE+`<div class=data><h2>dev_chris.clean.rows</h2>${tabs("Sample data","Overview","Sample data","Details","Lineage")}<table><tr><th>feed<span>string</span><th>row_id<span>string</span><th>value<span>double</span><th>loaded_at<span>timestamp</span>${DATA.map((d,i)=>`<tr class="${i===on?"hot":""}"><td>${d.slice(0,3).join("<td>")}<td>2026-11-12 ${d[3]}`).join("")}</table>${x==null?"":mouse(x,146+34*(on??-1.5))}</div>`,"",at,click)
+const grid=(head,rows,on)=>`<table><tr>${head.map(h=>"<th>"+h).join("")}${rows.map((d,i)=>`<tr class="${i===on?"hot":""}"><td>${d.join("<td>")}`).join("")}</table>`
+const experiments=(on,x,y)=>databricks("Experiments",`<div class=data><h2 style="margin-bottom:14px">Experiments</h2>${grid(["Name","Last run"],[["<a>build_features_profile</a>","3 days ago"],["<a>train_model</a>","12 minutes ago"],["<a>train_model_sweep</a>","2 weeks ago"]],on)}${mouse(x,y)}</div>`,"MLflow")
+// How much the predictions of two train_model runs differ
+const bar=(label,v,own)=>`<div><span>${label}</span><u style="width:${v*110}px;background:${own?"#2a78d6":"#8c959f"}"></u><b>${v}%</b></div>`
+const BARS=`<div class=bars><p><b>Rows with a different prediction</b></p>${bar("main, run 1 and run 2",2.5)}${bar("load-rows and main, run 1",2.4,1)}${bar("load-rows and main, run 2",2.6,1)}</div>`
+const run=(color,name,...rest)=>[`<u style="background:${color}"></u><a>${name}</a>`,`<span class=good>✓</span> Finished`,...rest]
+const experiment=(on,x,y)=>databricks("Experiments",`<div class=data><h2>train_model</h2>${tabs("Runs","Runs","Models","Traces")}${grid(["Run name","Status","eval_loss","Duration"],[run("#2a78d6","load-rows","0.312","2h 48m"),run("#8c959f","main, run 2","0.313","2h 51m"),run("#b9c0c8","main, run 1","0.313","2h 50m")],on)}${BARS}${mouse(x,y)}</div>`,"MLflow")
+
+// The mouse goes around the comment that names the software engineer, starting and ending at its left
+const circle=[...Array(15)].map((_,i)=>{const a=Math.PI*(1+i/6.5);return [Math.round(86+74*Math.cos(a)),Math.round(343+20*Math.sin(a))]})
+const COPIES="Copies the ticket's link"
+const START="Starts the loop with the ticket's link"
+const READS="Reads the ticket, the code, and the data"
+const DEV="Runs each affected job in dev, while the software engineer works on something else"
+const SPOT="Spot-checks the feeds that were missing"
+const SANITY="Sanity-checks the training runs in MLflow"
+const LEFT=says("Eval is done. 6 of 7 checks pass.")+says("<b class=red>train_model gives the same predictions as main</b> still fails, and this PR didn't cause it. The reason is on PR #42. Do you accept it?")
+// stage, who, text, screen, milliseconds, and whether it's a trip back to Build
+const F=[
+...sweep("Intent","Picks up a ticket",26,470,2000,x=>ticket(x,122)),
+...circle.map(([x,y],i)=>["Intent","me","Picks up a ticket",ticket(x,y),i==14?900:90]),
+["Intent","me",COPIES,ticket(0,0,0),600],
+...[5,10,15,20,25].map(n=>["Intent","me",COPIES,ticket(0,0,n),90]),
+["Intent","me",COPIES,ticket(0,0,31),600],
+["Intent","me",COPIES,ticket(0,0,31,1),1100],
+["Intent","me",START,command(0),1000],
+...[1,4,7,10,13,16,19].map(n=>["Intent","me",START,command(n),n==1?400:100]),
+["Intent","me",START,command(CMD.length),800],
+["Intent","me",START,command(99),1000],
+["Intent","me",START,shell(ran(1)),1000],
+["Intent","",READS,shell(ran(0)+fetch()),700],
+["Intent","",READS,shell(ran(0)+fetch(1)),700],
+...[0,1,2,3].map(n=>["Intent","",READS,interview(n),n==3?800:400]),
+["Intent","","Asks what the ticket leaves open",interview(3,ASK),2600],
+...answer("Intent","Answers","the default",line=>interview(3,ASK+line)),
+["Intent","","Writes the goal",files(1),1300],
+["Intent","","Writes a check for each line of the goal",files(2),1600],
+...sweep("Intent","Reads the goal",14,340,2200,x=>files(2,0,x)),
+...sweep("Intent","Reads the checks",14,330,2200,x=>files(2,1,x)),
+["Intent","","Asks for approval",files(2,null,null,APPROVE),1500],
+...answer("Intent","Approves both","approved",line=>files(2,null,null,APPROVE+line)),
+["Build","","Starts Build with the approved files",toBuild(),700],
+["Build","","Starts Build with the approved files",toBuild("The builder agent reads intent.md and eval.md in that folder"),2400],
+["Build","","Writes a failing test first",shell(TEST),900],
+["Build","","Writes a failing test first",shell(TEST+pytest()),500],
+["Build","","Writes a failing test first",shell(TEST+RED),1400],
+["Build","","Writes the code that passes it",shell(RED+CODE),1600],
+["Build","","Writes the code that passes it",shell(RED+CODE+pytest()),500],
+["Build","","Writes the code that passes it",shell(RED+CODE+GREEN),1500],
+...[0,1,2,3,4].map(n=>["Build","","Pushes the branch, and the repo's CI tests it and deploys it to dev",ci(n),n==4?1300:450]),
+["Build","","Opens draft PR #42",opened,2800],
+["Eval","","Starts Eval when the build is done",toEval(),700],
+["Eval","","Starts Eval when the build is done",toEval("Runs the 7 checks in eval.md"),2000],
+["Eval","",DEV,jobs("2:10 PM",["on","0m"]),1400],
+["Eval","",DEV,jobs("2:31 PM",["on","21m"]),700],
+["Eval","",DEV,jobs("2:52 PM",["ok","42m"],["on","0m"]),800],
+["Eval","",DEV,jobs("3:17 PM",["ok","42m"],["ok","25m"],["on","0m"],["on","0m"]),900],
+["Eval","","The train_model job fails in dev",jobs("3:21 PM",["ok","42m"],["ok","25m"],["no","4m"],["on","4m"]),2800],
+["Eval","","Posts what each check showed on the PR",results(1,"posted"),1800],
+["Eval","","Finds the cause. This PR gave one column the wrong type, and that failed both",results(1,"posted",2,6),3000],
+["Build","","Sends both fails back to Build, with their cause",backToBuild(),700,1],
+["Build","","Sends both fails back to Build, with their cause",backToBuild("The builder agent fixes the cause"),3200,1],
+["Build","","Reads the failed job's log",failLog(),700,1],
+["Build","","Reads the failed job's log",failLog(1),2800,1],
+["Build","","Fixes the column's type and pushes a new commit",failLog(1,FIX),2400,1],
+["Eval","","Runs the jobs again on the new commit",jobs("3:40 PM",["on","0m"],["","waiting"],["","waiting"],["on","23m"]),900],
+["Eval","","Runs the jobs again on the new commit",jobs("4:47 PM",["ok","42m"],["ok","25m"],["on","0m"],["on","1h 30m"]),900],
+["Eval","","The train_model job finishes this time",jobs("7:35 PM",["ok","42m"],["ok","25m"],["ok","2h 48m"],["ok","2h 51m"]),1800],
+["Eval","","Both checks ran again. The column check passes, and one fail is left",results(0,"updated",6),2400],
+["Eval","","Posts where the last fail comes from",cause("posted"),2000],
+["Eval","","Asks about the last fail",shell(LEFT),2400],
+...sweep("Done","Reads where the last fail comes from",14,700,3400,x=>cause("read",x),11),
+...answer("Done","Accepts it","yes",line=>shell(LEFT+line)),
+["Done","me",SPOT,catalog(undefined,300),900],
+...sweep("Done",SPOT,24,500,1200,x=>catalog(2,x)),
+...sweep("Done",SPOT,24,500,1400,x=>catalog(4,x)),
+["Done","me",SANITY,catalog(undefined,null,"nav"),900],
+["Done","me",SANITY,catalog(undefined,null,"nav",1),700],
+["Done","me",SANITY,experiments(undefined,300,190),700],
+["Done","me",SANITY,experiments(1,96,124),900],
+...sweep("Done",SANITY,24,600,1400,x=>experiment(0,x,146)),
+...sweep("Done",SANITY,24,560,2600,x=>experiment(undefined,x,308)),
+["Done","me","Marks the PR ready",pull(0,"page"),1200],
+["Done","me","Marks the PR ready",pull(0,"ready"),900],
+["Done","me","Marks the PR ready",pull(0,"ready",1),800],
+["Done","me","Marks the PR ready",pull(1,"clicked"),1400],
+["Done","me","Asks the platform team to review it",pull(1,"reviewers"),800],
+["Done","me","Asks the platform team to review it",pull(1,"team"),800],
+["Done","me","Asks the platform team to review it",pull(1,"team",1),800],
+["Done","me","Asks the platform team to review it",pull(2),5000]]
+const [st,who,txt,body,,back]=F[+(q.get("n")??F.length-1)]
+const g=(k,u,sub)=>`<div class="g ${u} ${st==k?"on":""}"><b>${k=="Done"?"Software engineer":k}</b><span>${sub}</span></div>`
+const ar=(l="")=>`<div class=w><svg width=52 height=12><path d="M2 6h44M41 1l6 5-6 5" fill=none stroke=currentColor stroke-width=2 /></svg>${l}</div>`
+const bk=`<div class="w ${back?"hot":""}"><svg width=52 height=26><path d="M2 6h44M41 1l6 5-6 5M50 20H6M11 15l-6 5 6 5" fill=none stroke=currentColor stroke-width=2 /></svg>${back?"trip 1 of 3":"up to 3 trips"}</div>`
+s.innerHTML=g("Intent","u","define the goal")+ar()+g("Build","a","unattended")+bk+g("Eval","a","unattended")+ar()+g("Done","u","checks and decides")
+t.innerHTML=`<b class="${who}">${who?"software engineer":"harness-mlops"}</b>${txt}`
+document.getElementById("screen").innerHTML=body
+</script></body>

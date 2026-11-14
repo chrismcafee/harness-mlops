@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><style>
+:root{--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#5769f7;--sel:#5769f7}
+.dark{--bg:#0d1117;--fg:#f0f6fc;--mut:#9198a1;--line:#b1b9f9;--sel:#b1b9f9}
+*{box-sizing:border-box}body{margin:0;padding:14px;width:720px;background:var(--bg);color:var(--fg);font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}
+.b{border-top:1px solid var(--line);padding:10px 8px 2px;white-space:pre-wrap}b{color:var(--line)}i{font-style:normal;color:var(--mut)}u{text-decoration:none;color:var(--sel)}
+</style><body><div class=b><b>Tool use</b>
+
+  github - merge_pull_request(pullNumber: 42) <i>(MCP)</i>
+
+<i>Hook PreToolUse:mcp__github__merge_pull_request requires confirmation for this tool:
+harness-mlops: the user starts a merge. Approve it only if you asked for it.</i>
+
+Do you want to proceed?
+<u>&#10095; 1. Yes</u>
+  2. No</div>
+<script>if(new URLSearchParams(location.search).has("dark"))document.body.className="dark"</script></body>

@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Refuses a push when a commit has an email other than a GitHub noreply address,
+# or when CI fails. CI is .github/workflows, run with act on a fresh clone of the
+# commit being pushed.
+# Turn the hooks on once per clone: git config core.hooksPath .githooks
+# Needs Docker and act.
+set -euo pipefail
+
+remote="$1"
+url="$2"
+none=$(git hash-object --stdin </dev/null | tr '0-9a-f' '0')
+pushed=""
+bad=""
+
+while read -r _ local_sha _ remote_sha; do
+	# Deleting a remote branch pushes no commits.
+	[ "$local_sha" != "$none" ] || continue
+	pushed="$local_sha"
+
+	# For a new branch, or a remote commit this clone hasn't fetched, check every
+	# commit that isn't on one of the remote's branches.
+	if [ "$remote_sha" = "$none" ] || ! git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+		range=("$local_sha" --not "--remotes=$remote")
+	else
+		range=("$remote_sha..$local_sha")
+	fi
+	bad+=$(git log --format='%h %ae %ce' "${range[@]}" |
+		awk '$2 !~ /@users\.noreply\.github\.com$/ || $3 !~ /@users\.noreply\.github\.com$/')
+done
+
+if [ -n "$bad" ]; then
+	echo "Push refused: these commits don't use a GitHub noreply address. Set user.email and amend them:" >&2
+	echo "$bad" >&2
+	exit 1
+fi
+[ -n "$pushed" ] || exit 0
+
+if ! docker info >/dev/null 2>&1; then
+	echo "Push refused: CI needs Docker. Start it and push again." >&2
+	exit 1
+fi
+
+# Git sets GIT_DIR and others for a hook, which would point the clone's commands back here.
+source_repo=$(git rev-parse --absolute-git-dir)
+unset $(git rev-parse --local-env-vars)
+cache="$HOME/.cache/harness-mlops"
+log="$cache/ci.log"
+mkdir -p "$cache"
+work=$(mktemp -d "$cache/ci.XXXXXX")
+trap 'rm -rf "$work"' EXIT
+
+git clone -q --no-checkout "$source_repo" "$work/repo"
+cd "$work/repo"
+git checkout -q -B main "$pushed"
+git remote set-url origin "$url"
+
+echo "Running CI with act on $(git rev-parse --short HEAD)" >&2
+if ! act workflow_dispatch --pull=false --rm -P ubuntu-latest=catthehacker/ubuntu:act-latest >"$log" 2>&1 </dev/null; then
+	grep -E "❌|::error|FAIL|Error" "$log" | head -20 >&2 || true
+	echo "Push refused: CI failed. The full log is $log" >&2
+	exit 1
+fi
+echo "CI passed" >&2

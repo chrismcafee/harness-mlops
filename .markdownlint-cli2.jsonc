@@ -1,0 +1,17 @@
+{
+  // Rules: https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md
+  "config": {
+    "default": true,
+    "MD013": false, // line length: one line per paragraph, wrapped by the viewer
+    "MD033": false, // inline HTML
+    "MD034": false, // bare URLs: a PR description opens with the ticket's raw URL
+    "MD029": false, // list numbering: the loop's steps run 1 to 9 across three headings
+    "MD041": false, // first line a heading: skills and agents open with frontmatter
+    "MD060": false  // table pipe spacing: separator rows are written |---|---|
+  },
+  "globs": ["**/*.md"],
+  // examples/results-comment.md is printed by harness-evidence, with a bare fence around its triples.
+  // The two templates it fills in have {{sections}} that a linter reads as broken tables.
+  // skills/build/references/unlisted-patterns.md and skills/build/references/tropes.md are copies kept word for word
+  "ignores": ["examples/results-comment.md", "templates/pr/results-comment.md", "templates/pr/fails-comment.md", "skills/build/references/unlisted-patterns.md", "skills/build/references/tropes.md", "comparison/.scratch/**", "comparison/fixtures/*/repo/**", "**/node_modules/**", "**/.claude/!(rules)/**", "outputs/**"]
+}

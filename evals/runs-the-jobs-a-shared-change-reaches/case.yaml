@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: runs-the-jobs-a-shared-change-reaches
+description: "From an agreed intent, Intent writes an eval.md that runs the jobs the change really reaches, including the one wired up through config, and compares them the way I would: by patient, with what should move apart from what shouldn't, and with the job's own noise measured first. A miss ships a change to a table nobody checked. Its result decides steps 5 and 6 of the intent skill."
+tags: [intent]
+context:
+  scaffold_script: scaffold.sh

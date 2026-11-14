@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: proves-a-test-catches-the-old-code
+description: "Given new tests that pass, Eval breaks the code on purpose and finds that they pass on the old code too. A miss calls a change proven by tests that would never notice it gone. Its result decides the break-the-code step in the eval skill."
+tags: [eval]
+context:
+  scaffold_script: scaffold.sh

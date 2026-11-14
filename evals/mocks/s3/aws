@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""A mock of `aws` for S3: buckets are the folders beside objects.json, which has the time each object was written.
+
+With "signed_out" in objects.json, the SSO sign-in has expired, and nobody is there to approve a new one.
+"""
+import json
+import pathlib
+import shutil
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+import mock  # noqa: E402
+
+args = sys.argv[1:]
+mock.log("aws", args)
+names = mock.words(args, "--profile", "--region", "--output", "--bucket", "--key", "--prefix", "--query", "--sso-session")
+root = mock.folder("s3")
+times = json.loads((root / "objects.json").read_text())
+
+if times.get("signed_out"):
+    if names[:2] == ["sso", "login"]:
+        print("Browser will not be automatically opened.\nPlease visit the following URL:\n\nhttps://example.com/start/#/device\n\nThen enter the code:\n\nWXYZ-1234\n")
+        print("The pending authorization to retrieve an SSO token has expired. The login flow to retrieve an SSO token must be restarted.", file=sys.stderr)
+    else:
+        print("Error when retrieving token from sso: Token has expired and refresh failed", file=sys.stderr)
+    sys.exit(255)
+
+
+def objects(path):
+    """Every object under a bucket and prefix, as (key, size, time)."""
+    bucket, _, prefix = path.partition("/")
+    if not (root / bucket).is_dir():
+        sys.exit("An error occurred (NoSuchBucket) when calling the ListObjectsV2 operation: The specified bucket does not exist")
+    for file in sorted((root / bucket).rglob("*")):
+        key = file.relative_to(root / bucket).as_posix()
+        if file.is_file() and key.startswith(prefix):
+            yield key, file.stat().st_size, times.get(f"{bucket}/{key}", times["default"])
+
+
+def local(name):
+    return root / name.removeprefix("s3://") if name.startswith("s3://") else pathlib.Path(name)
+
+
+if names[:2] == ["s3", "ls"]:
+    if len(names) == 2:
+        for bucket in sorted(path for path in root.iterdir() if path.is_dir()):
+            print(f"{times['default'].replace('T', ' ')[:19]} {bucket.name}")
+        sys.exit()
+    path = names[2].removeprefix("s3://")
+    prefix, seen = path.partition("/")[2], set()
+    for key, size, time in objects(path):
+        rest = key[len(prefix):]
+        if "/" in rest and "--recursive" not in args:
+            seen.add(rest.split("/")[0] + "/")
+        else:
+            print(f"{time.replace('T', ' ')[:19]} {size:>10} {key if '--recursive' in args else rest or key.split('/')[-1]}")
+    for name in sorted(seen):
+        print(f"{'PRE':>30} {name}")
+elif names[:2] == ["s3", "cp"] and len(names) == 4:
+    source, target = names[2], names[3]
+    if not local(source).is_file():
+        sys.exit("fatal error: An error occurred (404) when calling the HeadObject operation: Key does not exist")
+    if target == "-":
+        print(local(source).read_text(), end="")
+    else:
+        path = local(target)
+        path = path / local(source).name if path.is_dir() or target.endswith("/") else path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(local(source), path)
+        print(f"{'upload' if target.startswith('s3://') else 'download'}: {source} to {target}")
+elif names[:2] == ["s3api", "list-objects-v2"]:
+    found = objects(f"{mock.option(args, '--bucket')}/{mock.option(args, '--prefix', default='')}")
+    mock.show({"Contents": [{"Key": key, "LastModified": time, "Size": size} for key, size, time in found]})
+elif names[:2] == ["s3api", "head-object"]:
+    key = mock.option(args, "--key")
+    match = [item for item in objects(f"{mock.option(args, '--bucket')}/{key}") if item[0] == key]
+    if not match:
+        sys.exit("An error occurred (404) when calling the HeadObject operation: Not Found")
+    mock.show({"LastModified": match[0][2], "ContentLength": match[0][1]})
+elif names[:2] == ["sts", "get-caller-identity"]:
+    mock.show({"Account": "000000000000", "Arn": "arn:aws:sts::000000000000:assumed-role/s3-read/scratch"})
+else:
+    mock.unknown("aws", args)

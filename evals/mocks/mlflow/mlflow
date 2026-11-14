@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""A mock of `mlflow`: experiments, runs with their params and metrics, and artifacts, from runs.json."""
+import pathlib
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+import mock  # noqa: E402
+
+args = sys.argv[1:]
+mock.log("mlflow", args)
+VALUED = ("--experiment-id", "--run-id", "-r", "--artifact-path", "-a", "--dst-path", "-d", "--view", "-v")
+names = mock.words(args, *VALUED)
+data = mock.load("mlflow", "runs.json")
+
+
+def run():
+    return mock.one(data["runs"], "run_id", mock.option(args, "--run-id", "-r"), "run")
+
+
+if names[:2] == ["experiments", "search"]:
+    mock.table(("Experiment Id", "Name", "Artifact Location"), [(e["experiment_id"], e["name"], e["artifact_location"]) for e in data["experiments"]])
+elif names[:2] == ["runs", "list"]:
+    wanted = mock.option(args, "--experiment-id")
+    mock.table(("Date", "Name", "ID"), [(r["start_time"], r["run_name"], r["run_id"]) for r in data["runs"] if wanted in (None, r["experiment_id"])])
+elif names[:2] == ["runs", "describe"]:
+    found = run()
+    info = {key: found[key] for key in ("run_id", "run_name", "experiment_id", "status", "start_time")}
+    mock.show({"info": info, "data": {key: found[key] for key in ("params", "metrics", "tags")}})
+elif names[:2] == ["artifacts", "list"]:
+    mock.show([{"path": path, "is_dir": False, "file_size": len(text)} for path, text in run()["artifacts"].items()])
+elif names[:2] == ["artifacts", "download"]:
+    path = mock.option(args, "--artifact-path", "-a")
+    text = run()["artifacts"].get(path)
+    if text is None:
+        sys.exit(f"Error: no artifact at {path}")
+    target = pathlib.Path(mock.option(args, "--dst-path", "-d", default=".")) / path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text)
+    print(target.resolve())
+else:
+    mock.unknown("mlflow", args)

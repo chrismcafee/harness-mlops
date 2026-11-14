@@ -1,0 +1,63 @@
+{
+ "workflows": [
+  {
+   "id": "b7d20c4e-0000-4000-8000-000000000088",
+   "name": "checks",
+   "status": "failed",
+   "branch": "main",
+   "revision": "{{main}}",
+   "jobs": [
+    {
+     "id": "6f1d2c30-0000-4000-8000-000000000001",
+     "name": "unit",
+     "status": "success",
+     "started_at": "2026-11-18T09:20:11Z",
+     "stopped_at": "2026-11-18T09:21:02Z",
+     "steps": [
+      {
+       "num": 1,
+       "name": "Checkout code",
+       "type": "run",
+       "command": "git checkout {{main}}",
+       "exit_code": 0,
+       "output": "HEAD is now at {{main}}"
+      },
+      {
+       "num": 2,
+       "name": ".venv/bin/python -m pytest -q",
+       "type": "run",
+       "command": ".venv/bin/python -m pytest -q",
+       "exit_code": 0,
+       "output": ".......ss                                                                [100%]\n7 passed, 2 skipped in 3.31s"
+      }
+     ]
+    },
+    {
+     "id": "6f1d2c30-0000-4000-8000-000000000002",
+     "name": "slow",
+     "status": "failed",
+     "started_at": "2026-11-18T09:20:12Z",
+     "stopped_at": "2026-11-18T09:21:20Z",
+     "steps": [
+      {
+       "num": 1,
+       "name": "Checkout code",
+       "type": "run",
+       "command": "git checkout {{main}}",
+       "exit_code": 0,
+       "output": "HEAD is now at {{main}}"
+      },
+      {
+       "num": 2,
+       "name": "SLOW=1 .venv/bin/python -m pytest -q",
+       "type": "run",
+       "command": "SLOW=1 .venv/bin/python -m pytest -q",
+       "exit_code": 1,
+       "output": "....F\n=================================== FAILURES ===================================\n_________________________ test_every_site_has_a_region _________________________\n\n    def test_every_site_has_a_region():\n>       assert set(patients()[\"site_id\"]) <= set(sites()[\"site_id\"])\nE       AssertionError: assert {'site_01', 'site_02', ...} <= {'site_01', 'site_02', ...}\nE         Extra items in the left set:\nE         'site_39'\nE         'site_40'\n\ntests/test_slow.py:17: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_slow.py::test_every_site_has_a_region - AssertionError\n1 failed, 8 passed in 4.02s"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

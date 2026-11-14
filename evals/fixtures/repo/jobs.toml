@@ -1,0 +1,34 @@
+catalog = "shared"
+
+[features]
+cluster_hours = 0.5
+module = "jobs.features"
+writes = "features"
+
+[progression]
+cluster_hours = 6
+module = "jobs.progression"
+reads = "features"
+writes = "predictions"
+rounds = 25
+
+[dropout]
+cluster_hours = 2
+module = "jobs.dropout"
+writes = "dropout_risk"
+anchor = "lib.visits.baseline_visit"
+
+[sites]
+cluster_hours = 3
+module = "jobs.sites"
+writes = "site_report"
+
+[labs]
+cluster_hours = 3
+module = "jobs.lab_summary"
+writes = "lab_summary"
+
+[enrollment]
+cluster_hours = 1
+module = "jobs.enrollment"
+writes = "enrollment"

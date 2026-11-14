@@ -1,0 +1,9 @@
+# Python and macOS
+__pycache__/
+.DS_Store
+
+# The loop's files, when git config harness-mlops.outputs points here
+outputs/
+
+# Clones of the other harnesses, and the benchmark's runs
+comparison/.scratch/

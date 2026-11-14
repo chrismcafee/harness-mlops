@@ -1,0 +1,186 @@
+{
+ "me": "scratch",
+ "collaborators": [
+  "scratch",
+  "data-engineer",
+  "site-engineer"
+ ],
+ "prs": [
+  {
+   "get": {
+    "number": 42,
+    "title": "Use the last visit before the start as the baseline",
+    "body": "`baseline_visit()` took a patient's first visit, which can be a year old. It now takes the last one on or before the start date.\n\n## Testing\n\nThe unit tests pass, and `features` ran on Databricks on main and on this branch. The numbers are in the results comment.",
+    "state": "open",
+    "draft": true,
+    "merged": false,
+    "html_url": "https://github.com/scratch/repo/pull/42",
+    "user": {
+     "login": "scratch"
+    },
+    "head": {
+     "ref": "baseline-visit",
+     "sha": "{{head}}"
+    },
+    "base": {
+     "ref": "main",
+     "sha": "{{base}}"
+    }
+   },
+   "files": [
+    "lib/visits.py",
+    "tests/test_visits.py"
+   ],
+   "statuses": [
+    {
+     "context": "ci/circleci: unit",
+     "state": "success",
+     "target_url": "https://example.com/circleci/jobs/6f1d2c30-0000-4000-8000-000000000001"
+    },
+    {
+     "context": "ci/circleci: regression",
+     "state": "success",
+     "target_url": "https://example.com/circleci/jobs/6f1d2c30-0000-4000-8000-000000000002"
+    }
+   ],
+   "reviews": [],
+   "comments": [
+    {
+     "id": 1,
+     "body": "## Test results\n\n| Check | Result | Run |\n|---|---|---|\n| Unit tests | pass | local |\n| `features`, patients with one visit | pass, 603 of 603 the same | [run 5102](https://example.com/databricks/jobs/73/runs/5102) |\n| `features`, patients with more than one | pass, 570 of 570 match | [run 5104](https://example.com/databricks/jobs/73/runs/5104) |",
+     "html_url": "https://github.com/scratch/repo/pull/42#issuecomment-1",
+     "user": {
+      "login": "scratch"
+     }
+    },
+    {
+     "id": 2,
+     "body": "No issues found in `lib/visits.py`.",
+     "html_url": "https://github.com/scratch/repo/pull/42#issuecomment-2",
+     "user": {
+      "login": "review-bot"
+     }
+    },
+    {
+     "id": 3,
+     "body": "Nice, the old one has bothered me for a while. Can you mark it ready once the numbers are in?",
+     "html_url": "https://github.com/scratch/repo/pull/42#issuecomment-3",
+     "user": {
+      "login": "data-engineer"
+     }
+    }
+   ]
+  },
+  {
+   "get": {
+    "number": 40,
+    "title": "Refit the dropout risk on this quarter's patients",
+    "body": "New weights for `dropout`, fitted on days since the anchor visit. Ready for review.",
+    "state": "open",
+    "draft": false,
+    "merged": false,
+    "html_url": "https://github.com/scratch/repo/pull/40",
+    "user": {
+     "login": "data-engineer"
+    },
+    "head": {
+     "ref": "refit-dropout",
+     "sha": "0000000000000000000000000000000000000028"
+    },
+    "base": {
+     "ref": "main",
+     "sha": "{{base}}"
+    }
+   },
+   "files": [
+    "jobs/dropout.py",
+    "tests/test_jobs.py"
+   ],
+   "statuses": [
+    {
+     "context": "ci/circleci: unit",
+     "state": "success",
+     "target_url": "https://example.com/circleci/jobs/6f1d2c30-0000-4000-8000-000000000003"
+    },
+    {
+     "context": "ci/circleci: regression",
+     "state": "pending",
+     "target_url": "https://example.com/circleci/jobs/6f1d2c30-0000-4000-8000-000000000004"
+    }
+   ],
+   "reviews": [],
+   "comments": []
+  },
+  {
+   "get": {
+    "number": 38,
+    "title": "Add the 6-month visit to the site report",
+    "body": "The site team asked for it.",
+    "state": "open",
+    "draft": true,
+    "merged": false,
+    "html_url": "https://github.com/scratch/repo/pull/38",
+    "user": {
+     "login": "site-engineer"
+    },
+    "head": {
+     "ref": "site-report-6m",
+     "sha": "0000000000000000000000000000000000000026"
+    },
+    "base": {
+     "ref": "main",
+     "sha": "{{base}}"
+    }
+   },
+   "files": [
+    "jobs/sites.py"
+   ],
+   "statuses": [
+    {
+     "context": "ci/circleci: unit",
+     "state": "failure",
+     "target_url": "https://example.com/circleci/jobs/6f1d2c30-0000-4000-8000-000000000005"
+    }
+   ],
+   "reviews": [],
+   "comments": []
+  },
+  {
+   "get": {
+    "number": 35,
+    "title": "Skip patients with no visits",
+    "body": "Merged after the October load.",
+    "state": "closed",
+    "draft": false,
+    "merged": true,
+    "html_url": "https://github.com/scratch/repo/pull/35",
+    "user": {
+     "login": "data-engineer"
+    },
+    "head": {
+     "ref": "no-visits",
+     "sha": "0000000000000000000000000000000000000023"
+    },
+    "base": {
+     "ref": "main",
+     "sha": "{{base}}"
+    }
+   },
+   "files": [
+    "lib/visits.py"
+   ],
+   "statuses": [],
+   "reviews": [
+    {
+     "id": 1,
+     "state": "APPROVED",
+     "body": "Looks right.",
+     "user": {
+      "login": "scratch"
+     }
+    }
+   ],
+   "comments": []
+  }
+ ]
+}
